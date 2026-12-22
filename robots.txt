@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /wireframe.html
+Disallow: /hero_variants.html
+Disallow: /index_classic.html
+Disallow: /index_pinned.html
+
+Host: karpov-prod.ru
+Sitemap: https://karpov-prod.ru/sitemap.xml
