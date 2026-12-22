@@ -2034,12 +2034,12 @@
     :root {
       --header-h: 54px;
     }
-    #hero.pin-track { height: 175vh; }
-    #cases.pin-track { height: 260vh; }
-    #pains.pin-track { height: 215vh; }
-    #prep.pin-track { height: 245vh; }
-    #videos.pin-track { height: 180vh; }
-    #formats.pin-track { height: 180vh; }
+    #hero.pin-track { height: 235vh; }
+    #cases.pin-track { height: 310vh; }
+    #pains.pin-track { height: 260vh; }
+    #prep.pin-track { height: 320vh; }
+    #videos.pin-track { height: 285vh; }
+    #formats.pin-track { height: 270vh; }
 
     .pin-stage {
       padding: 12px 0 64px;
@@ -2084,6 +2084,10 @@
     #hero .pin-stage .counter-box {
       padding: 9px 7px;
       border-radius: 12px;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    #hero .pin-stage .counter-box.pin-lit {
+      transform: translateY(-3px) scale(1.03);
     }
     #hero .pin-stage .counter-num {
       font-size: 12.5px;
@@ -2103,11 +2107,16 @@
       width: auto;
       flex: 1;
     }
+    #hero .pin-stage .phone-wrap {
+      perspective: 860px;
+    }
     #hero .pin-stage .phone-frame {
       max-width: 178px;
       aspect-ratio: 9 / 15.2;
       border-radius: 26px;
       padding: 6px;
+      transform-style: preserve-3d;
+      will-change: transform;
     }
     #hero .pin-stage .phone-screen {
       border-radius: 20px;
@@ -2279,12 +2288,21 @@
       overflow-x: auto !important;
       overflow-y: visible;
       -webkit-overflow-scrolling: touch;
-      scroll-snap-type: x mandatory;
+      scroll-snap-type: none;
       scroll-padding-left: 16px;
       scroll-padding-right: 16px;
       touch-action: pan-x pan-y;
       overscroll-behavior-x: contain;
       scrollbar-width: none;
+    }
+
+    .pin-rail-wrap.manual-swipe {
+      scroll-snap-type: x mandatory;
+    }
+
+    .pin-rail > .rail-focus {
+      border-color: var(--lime-border) !important;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 20px rgba(200, 255, 46, 0.16);
     }
 
     .pin-rail-wrap::-webkit-scrollbar {
@@ -2376,8 +2394,20 @@
     #cases .pin-stage .giant-num { font-size: 18px; }
     #pains .pin-stage .pain-card { padding: 10px 12px; gap: 5px; }
     #pains .pin-stage h3 { font-size: 14px; }
-    #formats .pin-rail .card { padding: 12px 13px; gap: 6px; }
-    #formats .pin-rail .clean-list { gap: 4px; font-size: 12px; }
+    #formats .pin-stage h2,
+    #videos .pin-stage h2,
+    #prep .pin-stage h2,
+    #cases .pin-stage h2,
+    #pains .pin-stage h2 { font-size: 17.5px; margin-bottom: 6px; }
+    #formats .pin-stage .muted { margin: -2px 0 6px !important; font-size: 11.5px; }
+    .rail-mobile-nav { margin-bottom: 5px; }
+    #formats .pin-rail .card { padding: 10px 12px; gap: 5px; }
+    #formats .pin-rail .format-subtitle { padding-bottom: 6px; font-size: 12px; }
+    #formats .pin-rail .clean-list { gap: 3px; font-size: 11.5px; }
+    #formats .pin-rail .btn { padding: 10px 12px; font-size: 12.5px; }
+    #formats .pin-stage .tags-bar { margin-top: 5px; gap: 4px; }
+    #formats .pin-stage .tag-chip { padding: 3px 7px; font-size: 10.5px; }
+    #videos .pin-rail .video-card { max-height: 42svh; }
   }
 
 </style>
@@ -3191,7 +3221,12 @@
     } else if (target.classList && target.classList.contains('pin-track')) {
       const top = target.getBoundingClientRect().top + window.scrollY;
       const travel = Math.max(0, target.offsetHeight - window.innerHeight);
-      dest = Math.round(top + travel * 0.84);
+      let ratio = 0.84;
+      if (window.innerWidth <= 960) {
+        if (target.id === 'cases' || target.id === 'prep') ratio = 0.62;
+        else if (target.id === 'videos' || target.id === 'formats' || target.id === 'pains') ratio = 0.28;
+      }
+      dest = Math.round(top + travel * ratio);
     }
     if (window.__lenis) {
       window.__lenis.scrollTo(dest, { offset: typeof dest === 'number' ? 0 : -72, duration: 1.05 });
@@ -3617,15 +3652,51 @@
   function syncMobileRailCounter(wrap) {
     if (!wrap || !wrap.id) return;
     const nav = document.querySelector('.rail-mobile-nav[data-rail-target="' + wrap.id + '"]');
-    if (!nav) return;
-    const badge = nav.querySelector('[data-rail-idx]');
     const rail = wrap.querySelector('.pin-rail');
-    if (!badge || !rail || !rail.children.length) return;
+    if (!rail || !rail.children.length) return;
     const count = rail.children.length;
-    const firstW = rail.children[0].getBoundingClientRect().width || 260;
-    const step = firstW + 12;
-    const idx = Math.max(0, Math.min(count - 1, Math.round(wrap.scrollLeft / step)));
-    badge.textContent = (idx + 1) + ' / ' + count;
+    const maxScroll = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+    let idx = 0;
+    if (maxScroll > 0 && count > 1) {
+      idx = Math.max(0, Math.min(count - 1, Math.round((wrap.scrollLeft / maxScroll) * (count - 1))));
+    }
+    if (nav) {
+      const badge = nav.querySelector('[data-rail-idx]');
+      if (badge) badge.textContent = (idx + 1) + ' / ' + count;
+    }
+    Array.from(rail.children).forEach(function (child, i) {
+      child.classList.toggle('rail-focus', i === idx);
+    });
+  }
+
+  function enableManualRailSwipe(wrap) {
+    if (!wrap) return;
+    wrap.dataset.manualOverride = '1';
+    wrap.classList.add('manual-swipe');
+  }
+
+  function driveMobileRailFromScroll(railId, progress, startP, endP) {
+    const wrap = document.getElementById(railId);
+    if (!wrap || wrap.dataset.manualOverride === '1') return;
+    const maxScroll = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+    if (maxScroll <= 0) return;
+    const t = Math.max(0, Math.min(1, (progress - startP) / (endP - startP)));
+    const targetLeft = Math.round(maxScroll * t);
+    if (Math.abs(wrap.scrollLeft - targetLeft) >= 1) {
+      wrap.scrollLeft = targetLeft;
+    }
+    syncMobileRailCounter(wrap);
+  }
+
+  function resetMobileRailOverride(railId, resetPos) {
+    const wrap = document.getElementById(railId);
+    if (!wrap) return;
+    wrap.classList.remove('manual-swipe');
+    delete wrap.dataset.manualOverride;
+    if (resetPos) {
+      wrap.scrollLeft = 0;
+      syncMobileRailCounter(wrap);
+    }
   }
 
   window.stepMobileRail = function (railId, delta) {
@@ -3633,15 +3704,42 @@
     if (!wrap) return;
     const rail = wrap.querySelector('.pin-rail');
     if (!rail || !rail.children.length) return;
-    const firstW = rail.children[0].getBoundingClientRect().width || 260;
-    const step = firstW + 12;
+    enableManualRailSwipe(wrap);
     const count = rail.children.length;
-    const cur = Math.round(wrap.scrollLeft / step);
+    const maxScroll = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+    const cur = (maxScroll > 0 && count > 1)
+      ? Math.max(0, Math.min(count - 1, Math.round((wrap.scrollLeft / maxScroll) * (count - 1))))
+      : 0;
     const next = Math.max(0, Math.min(count - 1, cur + delta));
-    wrap.scrollTo({ left: next * step, behavior: 'smooth' });
+    const targetLeft = count > 1 ? Math.round((maxScroll * next) / (count - 1)) : 0;
+    wrap.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    syncMobileRailCounter(wrap);
   };
 
   document.querySelectorAll('.pin-rail-wrap[id]').forEach(function (wrap) {
+    let sx = 0, sy = 0, locked = false;
+    wrap.addEventListener('touchstart', function (e) {
+      if (!e.touches || !e.touches.length) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      locked = false;
+    }, { passive: true });
+    wrap.addEventListener('touchmove', function (e) {
+      if (locked || !e.touches || !e.touches.length) return;
+      const dx = e.touches[0].clientX - sx;
+      const dy = e.touches[0].clientY - sy;
+      if (Math.abs(dx) > 7 || Math.abs(dy) > 7) {
+        locked = true;
+        if (Math.abs(dx) > Math.abs(dy) * 1.1) {
+          enableManualRailSwipe(wrap);
+        }
+      }
+    }, { passive: true });
+    wrap.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 4) {
+        enableManualRailSwipe(wrap);
+      }
+    }, { passive: true });
     wrap.addEventListener('scroll', function () { syncMobileRailCounter(wrap); }, { passive: true });
     syncMobileRailCounter(wrap);
   });
@@ -3711,12 +3809,17 @@
     document.querySelectorAll('.pin-track').forEach(function (track) {
       const fill = track.querySelector('.stage-hud-fill');
       if (!fill) return;
+      const isHeroTrack = track.id === 'hero';
       gsap.to(fill, {
         scaleX: 1,
         ease: 'none',
         scrollTrigger: {
           trigger: track,
-          start: 'top top',
+          start: function () {
+            if (isHeroTrack || window.innerWidth > 960) return 'top top';
+            const h = document.querySelector('header');
+            return 'top ' + (h ? h.offsetHeight : 56) + 'px';
+          },
           end: 'bottom bottom',
           scrub: 0.3
         }
@@ -3791,22 +3894,23 @@
       .from('.spin-seal', { scale: 0, autoAlpha: 0, duration: 0.45, ease: 'back.out(2.1)', clearProps: 'transform,opacity,visibility' }, 0.52);
 
     /* 6. Маскированные заголовки во всех остальных секциях */
+    const isMobHeading = window.innerWidth <= 960;
     document.querySelectorAll('section:not(#hero)').forEach(function (sec) {
       const eyebrow = sec.querySelector('.eyebrow');
       const h2 = sec.querySelector('h2');
       const h2Words = h2 ? splitHeadingWords(h2) : [];
       if (eyebrow) {
         gsap.from(eyebrow, {
-          scale: 0.86, autoAlpha: 0, y: 8, duration: 0.38, ease: 'back.out(1.7)',
+          scale: 0.86, autoAlpha: 0, y: 8, duration: isMobHeading ? 0.3 : 0.38, ease: 'back.out(1.7)',
           clearProps: 'transform,opacity,visibility',
-          scrollTrigger: { trigger: sec, start: 'top 84%', once: true }
+          scrollTrigger: { trigger: sec, start: isMobHeading ? 'top 92%' : 'top 84%', once: true }
         });
       }
       if (h2Words.length) {
         gsap.from(h2Words, {
-          yPercent: 112, duration: 0.54, stagger: 0.03, ease: 'power3.out',
+          yPercent: 112, duration: isMobHeading ? 0.38 : 0.54, stagger: isMobHeading ? 0.02 : 0.03, ease: 'power3.out',
           clearProps: 'transform',
-          scrollTrigger: { trigger: sec, start: 'top 84%', once: true }
+          scrollTrigger: { trigger: sec, start: isMobHeading ? 'top 92%' : 'top 84%', once: true }
         });
       }
     });
@@ -3853,7 +3957,11 @@
     const mm = gsap.matchMedia();
 
     function buildSharedStages(isDesktop) {
-      const scrubVal = isDesktop ? 0.6 : 0.22;
+      const scrubVal = isDesktop ? 0.6 : 0.28;
+      const stageStart = isDesktop ? 'top top' : function () {
+        const h = document.querySelector('header');
+        return 'top ' + (h ? h.offsetHeight : 56) + 'px';
+      };
 
       /* СЦЕНА 1: HERO - прокрутка на месте (подсветка 3 счётчиков + укрупнение смартфона + плавный уход в глубину) */
       const heroCounters = Array.from(document.querySelectorAll('#hero .counter-box'));
@@ -3870,7 +3978,7 @@
               const active = p > (0.08 + idx * 0.17) && p < (0.30 + idx * 0.17);
               box.classList.toggle('pin-lit', active);
             });
-            if (isDesktop && heroContainer && p <= 0.60) {
+            if (heroContainer && p <= (isDesktop ? 0.60 : 0.62)) {
               heroContainer.style.filter = 'none';
             }
           }
@@ -3889,9 +3997,19 @@
           );
       } else {
         heroScrollTl
-          .to('#hero .phone-wrap', { scale: 1.07, rotation: -3, y: -8, duration: 0.58, ease: 'none' }, 0.02)
-          .to('#hero .spin-seal', { rotation: 180, scale: 1.08, duration: 0.58, ease: 'none' }, 0.02)
-          .to(heroContainer, { scale: 0.94, y: -22, autoAlpha: 0.22, duration: 0.34, ease: 'power2.inOut' }, 0.64);
+          .to('#hero .grid-hero > div:first-child', { yPercent: -3, scale: 0.975, duration: 0.56, ease: 'none' }, 0.04)
+          .to('#hero .phone-wrap', { scale: 1.08, y: -10, duration: 0.58, ease: 'none' }, 0.02)
+          .fromTo('#hero .phone-frame',
+            { rotationY: -9, rotationX: 5, rotation: -2, transformPerspective: 860 },
+            { rotationY: 9, rotationX: -4, rotation: 2, transformPerspective: 860, duration: 0.58, ease: 'none' },
+            0.02
+          )
+          .to('#hero .spin-seal', { rotation: 210, scale: 1.1, duration: 0.58, ease: 'none' }, 0.02)
+          .fromTo(heroContainer,
+            { scale: 1, y: 0, autoAlpha: 1, filter: 'blur(0px)' },
+            { scale: 0.93, y: -24, autoAlpha: 0.18, filter: 'blur(5px)', duration: 0.34, ease: 'power2.inOut' },
+            0.64
+          );
       }
 
       /* СЦЕНА 2: CASES - 2 акта на одном экране через пространственный фокус-переход и тонкий луч */
@@ -3908,13 +4026,27 @@
       const casesTl = gsap.timeline({
         scrollTrigger: {
           trigger: '#cases',
-          start: 'top top',
+          start: stageStart,
           end: 'bottom bottom',
           scrub: scrubVal,
           onUpdate: function (self) {
             if (casesAct1 && casesAct2) {
               casesAct1.style.pointerEvents = self.progress < 0.45 ? 'auto' : 'none';
               casesAct2.style.pointerEvents = self.progress >= 0.45 ? 'auto' : 'none';
+            }
+            if (!isDesktop) {
+              const activeDayIdx = (self.progress >= 0.04 && self.progress <= 0.37)
+                ? Math.min(dayCards.length - 1, Math.floor(((self.progress - 0.04) / 0.32) * dayCards.length))
+                : -1;
+              dayCards.forEach(function (dc, idx) {
+                dc.classList.toggle('wave-lit', idx === activeDayIdx);
+              });
+              if (casesAct2 && self.progress >= 0.72 && self.progress <= 0.89) {
+                casesAct2.style.filter = 'none';
+              }
+              if (casesContainer && self.progress < 0.89) {
+                casesContainer.style.filter = 'none';
+              }
             }
             if (self.progress >= 0.54 && !casesAct2Counted) {
               casesAct2Counted = true;
@@ -3932,15 +4064,19 @@
 
       casesTl
         .fromTo(dayCards,
-          { y: 26, scale: 0.85, autoAlpha: 0.18 },
-          { y: 0, scale: 1, autoAlpha: 1, stagger: 0.04, duration: 0.24, ease: 'back.out(1.4)' },
-          0.02
+          isDesktop ? { y: 26, scale: 0.85, autoAlpha: 0.18 } : { y: 8, scale: 0.92, autoAlpha: 0.25 },
+          isDesktop
+            ? { y: 0, scale: 1, autoAlpha: 1, stagger: 0.04, duration: 0.24, ease: 'back.out(1.4)' }
+            : { y: 0, scale: 1, autoAlpha: 1, stagger: 0.018, duration: 0.14, ease: 'power2.out' },
+          isDesktop ? 0.02 : 0.01
         )
         .fromTo('#cases .week-progress-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.34, ease: 'none' }, 0.02)
         /* Оптический кросс-морф Акт 1 -> Акт 2 без столбиков */
         .fromTo(casesAct1,
-          isDesktop ? { scale: 1, y: 0, autoAlpha: 1, filter: 'blur(0px)' } : { scale: 1, y: 0, autoAlpha: 1 },
-          isDesktop ? { scale: 0.93, y: -26, autoAlpha: 0, filter: 'blur(7px)', duration: 0.14, ease: 'power2.in' } : { scale: 0.93, y: -22, autoAlpha: 0, duration: 0.14, ease: 'power2.in' },
+          { scale: 1, y: 0, autoAlpha: 1, filter: 'blur(0px)' },
+          isDesktop
+            ? { scale: 0.93, y: -26, autoAlpha: 0, filter: 'blur(7px)', duration: 0.14, ease: 'power2.in' }
+            : { scale: 0.93, y: -22, autoAlpha: 0, filter: 'blur(5px)', duration: 0.14, ease: 'power2.in' },
           0.38
         )
         .fromTo(casesBeam,
@@ -3950,25 +4086,36 @@
         )
         .to(casesBeam, { scaleX: 0.2, opacity: 0, duration: 0.1, ease: 'power2.in' }, 0.49)
         .fromTo(casesAct2,
-          isDesktop ? { autoAlpha: 0, scale: 0.95, y: 26, filter: 'blur(7px)' } : { autoAlpha: 0, scale: 0.96, y: 20 },
-          isDesktop ? { autoAlpha: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out' } : { autoAlpha: 1, scale: 1, y: 0, duration: 0.2, ease: 'power2.out' },
+          isDesktop
+            ? { autoAlpha: 0, scale: 0.95, y: 26, filter: 'blur(7px)' }
+            : { autoAlpha: 0, scale: 0.95, y: 22, filter: 'blur(5px)' },
+          { autoAlpha: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out' },
           0.47
         )
         .set(casesAct2, { filter: 'none' }, 0.72)
         .fromTo(caseCards,
           {
-            y: isDesktop ? 42 : 24,
+            y: isDesktop ? 42 : 28,
             scale: 0.93,
             autoAlpha: 0,
-            rotation: function (i) { return i % 2 === 0 ? (isDesktop ? -3 : -1.8) : (isDesktop ? 3 : 1.8); }
+            rotation: function (i) { return i % 2 === 0 ? (isDesktop ? -3 : -2.6) : (isDesktop ? 3 : 2.6); }
           },
           {
             y: 0, scale: 1, autoAlpha: 1, rotation: 0,
             stagger: 0.05, duration: 0.22, ease: 'power2.out'
           },
           0.51
-        )
-        .to(casesContainer, { scale: 0.96, autoAlpha: 0.55, duration: 0.09, ease: 'power1.in' }, 0.91);
+        );
+
+      if (isDesktop) {
+        casesTl.to(casesContainer, { scale: 0.96, autoAlpha: 0.55, duration: 0.09, ease: 'power1.in' }, 0.91);
+      } else {
+        casesTl.fromTo(casesContainer,
+          { scale: 1, y: 0, autoAlpha: 1, filter: 'blur(0px)' },
+          { scale: 0.94, y: -16, autoAlpha: 0.3, filter: 'blur(4px)', duration: 0.1, ease: 'power1.in' },
+          0.90
+        );
+      }
 
       /* СЦЕНА 3: PAINS - поочерёдная раздача 4 карточек потерь + обвал красных полос */
       const painCards = document.querySelectorAll('#pains .pain-card');
@@ -3976,9 +4123,14 @@
       const painsTl = gsap.timeline({
         scrollTrigger: {
           trigger: '#pains',
-          start: 'top top',
+          start: stageStart,
           end: 'bottom bottom',
-          scrub: scrubVal
+          scrub: scrubVal,
+          onUpdate: function (self) {
+            if (!isDesktop && painsContainer && self.progress < 0.89) {
+              painsContainer.style.filter = 'none';
+            }
+          }
         }
       });
       painCards.forEach(function (card, idx) {
@@ -3986,10 +4138,10 @@
         const bars = card.querySelectorAll('.drop-bars span');
         painsTl.fromTo(card,
           {
-            y: isDesktop ? 62 : 34,
-            scale: 0.91,
+            y: isDesktop ? 62 : 42,
+            scale: isDesktop ? 0.91 : 0.9,
             autoAlpha: 0,
-            rotation: idx % 2 === 0 ? (isDesktop ? -3.4 : -2.2) : (isDesktop ? 3.4 : 2.2)
+            rotation: idx % 2 === 0 ? (isDesktop ? -3.4 : -2.8) : (isDesktop ? 3.4 : 2.8)
           },
           { y: 0, scale: 1, autoAlpha: 1, rotation: 0, duration: 0.22, ease: 'power2.out' },
           at
@@ -4000,9 +4152,17 @@
           at + 0.06
         );
       });
-      painsTl.to(painsContainer, { scale: 0.96, autoAlpha: 0.55, duration: 0.09, ease: 'power1.in' }, 0.91);
+      if (isDesktop) {
+        painsTl.to(painsContainer, { scale: 0.96, autoAlpha: 0.55, duration: 0.09, ease: 'power1.in' }, 0.91);
+      } else {
+        painsTl.fromTo(painsContainer,
+          { scale: 1, y: 0, autoAlpha: 1, filter: 'blur(0px)' },
+          { scale: 0.94, y: -16, autoAlpha: 0.3, filter: 'blur(4px)', duration: 0.1, ease: 'power1.in' },
+          0.90
+        );
+      }
 
-      /* СЦЕНА 4: PREP - Акт 1 (4 шага) -> оптический переход -> Акт 2 (веер 3 документов + свободный свайп на мобилке) */
+      /* СЦЕНА 4: PREP - Акт 1 (4 шага) -> оптический переход -> Акт 2 (веер 3 документов + скролл-просмотр и свайп на мобилке) */
       const prepAct1 = document.querySelector('#prep .act-1');
       const prepAct2 = document.querySelector('#prep .act-2');
       const prepBeam = document.querySelector('#prep .morph-beam');
@@ -4015,7 +4175,7 @@
       const prepTl = gsap.timeline({
         scrollTrigger: {
           trigger: '#prep',
-          start: 'top top',
+          start: stageStart,
           end: 'bottom bottom',
           scrub: scrubVal,
           onUpdate: function (self) {
@@ -4026,6 +4186,21 @@
             if (isDesktop && prepAct2 && self.progress >= 0.72 && self.progress <= 0.91) {
               prepAct2.style.filter = 'none';
             }
+            if (!isDesktop) {
+              if (prepAct2 && self.progress >= 0.65 && self.progress <= 0.89) {
+                prepAct2.style.filter = 'none';
+              }
+              if (prepContainer && self.progress < 0.89) {
+                prepContainer.style.filter = 'none';
+              }
+              driveMobileRailFromScroll('rail-prep', self.progress, 0.56, 0.88);
+            }
+          },
+          onLeave: function () {
+            if (!isDesktop) resetMobileRailOverride('rail-prep', false);
+          },
+          onLeaveBack: function () {
+            if (!isDesktop) resetMobileRailOverride('rail-prep', true);
           }
         }
       });
@@ -4037,8 +4212,10 @@
           0.02
         )
         .fromTo(prepAct1,
-          isDesktop ? { y: 0, scale: 1, autoAlpha: 1, filter: 'blur(0px)' } : { y: 0, scale: 1, autoAlpha: 1 },
-          isDesktop ? { y: -28, scale: 0.93, autoAlpha: 0, filter: 'blur(6px)', duration: 0.13, ease: 'power2.in' } : { y: -22, scale: 0.93, autoAlpha: 0, duration: 0.13, ease: 'power2.in' },
+          { y: 0, scale: 1, autoAlpha: 1, filter: 'blur(0px)' },
+          isDesktop
+            ? { y: -28, scale: 0.93, autoAlpha: 0, filter: 'blur(6px)', duration: 0.13, ease: 'power2.in' }
+            : { y: -22, scale: 0.93, autoAlpha: 0, filter: 'blur(5px)', duration: 0.13, ease: 'power2.in' },
           0.37
         )
         .fromTo(prepBeam,
@@ -4048,57 +4225,79 @@
         )
         .to(prepBeam, { scaleX: 0.2, opacity: 0, duration: 0.1, ease: 'power2.in' }, 0.48)
         .fromTo(prepAct2,
-          isDesktop ? { autoAlpha: 0, filter: 'blur(6px)' } : { autoAlpha: 0 },
-          isDesktop ? { autoAlpha: 1, filter: 'blur(0px)', duration: 0.16, ease: 'power2.out' } : { autoAlpha: 1, duration: 0.14, ease: 'power2.out' },
+          isDesktop ? { autoAlpha: 0, filter: 'blur(6px)' } : { autoAlpha: 0, filter: 'blur(5px)' },
+          { autoAlpha: 1, filter: 'blur(0px)', duration: 0.16, ease: 'power2.out' },
           0.45
         )
         .set(prepAct2, { filter: 'none' }, 0.65);
 
       if (isDesktop) {
         const angles = [-5.5, 4.5, -3.5];
-        prepTl.fromTo(docCards,
-          {
-            y: 145,
-            scale: 0.88,
-            autoAlpha: 0,
-            rotation: function (i) { return angles[i] || 0; }
-          },
-          {
-            y: 0, scale: 1, autoAlpha: 1, rotation: 0,
-            stagger: 0.1, duration: 0.26, ease: 'power2.out'
-          },
-          0.48
-        );
+        prepTl
+          .fromTo(docCards,
+            {
+              y: 145,
+              scale: 0.88,
+              autoAlpha: 0,
+              rotation: function (i) { return angles[i] || 0; }
+            },
+            {
+              y: 0, scale: 1, autoAlpha: 1, rotation: 0,
+              stagger: 0.1, duration: 0.26, ease: 'power2.out'
+            },
+            0.48
+          )
+          .to(prepContainer, { scale: 0.96, autoAlpha: 0.55, duration: 0.09, ease: 'power1.in' }, 0.91);
       } else {
-        prepTl.fromTo(docCards,
-          {
-            y: 44,
-            scale: 0.92,
-            autoAlpha: 0,
-            rotation: function (i) { return i % 2 === 0 ? -2.4 : 2.4; }
-          },
-          {
-            y: 0, scale: 1, autoAlpha: 1, rotation: 0,
-            stagger: 0.08, duration: 0.24, ease: 'power2.out'
-          },
-          0.48
-        );
+        prepTl
+          .fromTo(docCards,
+            {
+              y: 48,
+              scale: 0.91,
+              autoAlpha: 0,
+              rotation: function (i) { return i % 2 === 0 ? -3 : 3; }
+            },
+            {
+              y: 0, scale: 1, autoAlpha: 1, rotation: 0,
+              stagger: 0.05, duration: 0.16, ease: 'power2.out'
+            },
+            0.46
+          )
+          .fromTo(prepContainer,
+            { scale: 1, y: 0, autoAlpha: 1, filter: 'blur(0px)' },
+            { scale: 0.94, y: -16, autoAlpha: 0.3, filter: 'blur(4px)', duration: 0.1, ease: 'power1.in' },
+            0.90
+          );
       }
-      prepTl.to(prepContainer, { scale: 0.96, autoAlpha: 0.55, duration: 0.09, ease: 'power1.in' }, 0.91);
 
-      /* СЦЕНА 5: VIDEOS - чистый выход 4 видео 9:16 из глубины + свободный свайп на мобилке */
+      /* СЦЕНА 5: VIDEOS - чистый выход 4 видео 9:16 из глубины + скролл-просмотр и свайп на мобилке */
       const videoCards = document.querySelectorAll('#videos .video-card');
       const videosContainer = document.querySelector('#videos .pin-stage > .container');
       const videosTl = gsap.timeline({
         scrollTrigger: {
           trigger: '#videos',
-          start: 'top top',
+          start: stageStart,
           end: 'bottom bottom',
           scrub: scrubVal,
           onUpdate: function (self) {
             if (isDesktop && self.progress >= 0.74 && self.progress <= 0.91) {
               videoCards.forEach(function (vc) { vc.style.filter = 'none'; });
             }
+            if (!isDesktop) {
+              if (self.progress >= 0.34 && self.progress <= 0.89) {
+                videoCards.forEach(function (vc) { vc.style.filter = 'none'; });
+              }
+              if (videosContainer && self.progress < 0.89) {
+                videosContainer.style.filter = 'none';
+              }
+              driveMobileRailFromScroll('rail-videos', self.progress, 0.22, 0.87);
+            }
+          },
+          onLeave: function () {
+            if (!isDesktop) resetMobileRailOverride('rail-videos', false);
+          },
+          onLeaveBack: function () {
+            if (!isDesktop) resetMobileRailOverride('rail-videos', true);
           }
         }
       });
@@ -4131,33 +4330,54 @@
         videosTl
           .fromTo(videoCards,
             {
-              y: 48,
-              scale: 0.9,
+              y: 52,
+              scale: 0.89,
               autoAlpha: 0,
-              rotation: function (i) { return i % 2 === 0 ? -2.4 : 2.4; }
+              filter: 'blur(4px)',
+              rotation: function (i) { return i % 2 === 0 ? -2.8 : 2.8; }
             },
             {
-              y: 0, scale: 1, autoAlpha: 1, rotation: 0,
-              stagger: 0.09, duration: 0.32, ease: 'power2.out'
+              y: 0, scale: 1, autoAlpha: 1, filter: 'blur(0px)', rotation: 0,
+              stagger: 0.05, duration: 0.22, ease: 'power2.out'
             },
-            0.04
+            0.02
           )
+          .set(videoCards, { filter: 'none' }, 0.34)
           .fromTo('#videos .videos-cta',
             { y: 20, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 0.18, ease: 'power2.out' },
-            0.20
+            { y: 0, autoAlpha: 1, duration: 0.14, ease: 'power2.out' },
+            0.14
           )
-          .to(videosContainer, { scale: 0.96, autoAlpha: 0.55, duration: 0.09, ease: 'power1.in' }, 0.91);
+          .fromTo(videosContainer,
+            { scale: 1, y: 0, autoAlpha: 1, filter: 'blur(0px)' },
+            { scale: 0.94, y: -16, autoAlpha: 0.3, filter: 'blur(4px)', duration: 0.1, ease: 'power1.in' },
+            0.90
+          );
       }
 
-      /* СЦЕНА 6: FORMATS - веер 3 форматов на экране + свободный свайп на мобилке */
+      /* СЦЕНА 6: FORMATS - веер 3 форматов на экране + скролл-просмотр и свайп на мобилке */
       const formatCards = document.querySelectorAll('#formats .pin-rail > .card');
+      const formatsContainer = document.querySelector('#formats .pin-stage > .container');
       const formatsTl = gsap.timeline({
         scrollTrigger: {
           trigger: '#formats',
-          start: 'top top',
+          start: stageStart,
           end: 'bottom bottom',
-          scrub: scrubVal
+          scrub: scrubVal,
+          onUpdate: function (self) {
+            if (!isDesktop) {
+              if (formatsContainer && self.progress < 0.90) {
+                formatsContainer.style.filter = 'none';
+              }
+              driveMobileRailFromScroll('rail-formats', self.progress, 0.24, 0.88);
+            }
+          },
+          onLeave: function () {
+            if (!isDesktop) resetMobileRailOverride('rail-formats', false);
+          },
+          onLeaveBack: function () {
+            if (!isDesktop) resetMobileRailOverride('rail-formats', true);
+          }
         }
       });
 
@@ -4171,18 +4391,23 @@
         formatsTl
           .fromTo(formatCards,
             {
-              y: 48,
-              scale: 0.91,
+              y: 50,
+              scale: 0.9,
               autoAlpha: 0,
-              rotation: function (i) { return i === 0 ? -2.5 : (i === 2 ? 2.5 : 0); }
+              rotation: function (i) { return i === 0 ? -2.8 : (i === 2 ? 2.8 : 0); }
             },
             {
               y: 0, scale: 1, autoAlpha: 1, rotation: 0,
-              stagger: 0.1, duration: 0.32, ease: 'power2.out'
+              stagger: 0.05, duration: 0.22, ease: 'power2.out'
             },
-            0.04
+            0.02
           )
-          .fromTo('#formats .tags-bar .tag-chip', { scale: 0.85, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, stagger: 0.025, duration: 0.16, ease: 'back.out(1.6)' }, 0.18);
+          .fromTo('#formats .tags-bar .tag-chip', { scale: 0.85, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, stagger: 0.025, duration: 0.14, ease: 'back.out(1.6)' }, 0.14)
+          .fromTo(formatsContainer,
+            { scale: 1, y: 0, autoAlpha: 1, filter: 'blur(0px)' },
+            { scale: 0.95, y: -14, autoAlpha: 0.38, filter: 'blur(4px)', duration: 0.09, ease: 'power1.in' },
+            0.91
+          );
       }
     }
 

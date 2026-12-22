@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KARPOV PRODUCTION · Прототип v5 (понятный календарь и примеры)</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.38;
+    color: #000000;
+    background: #ffffff;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    width: 100%;
+    overflow-x: clip;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .container {
+    max-width: 1180px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .proto-note {
+    background: #000000;
+    color: #ffffff;
+    padding: 8px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.03em;
+    text-align: center;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #ffffff;
+    border-bottom: 2px solid #000000;
+    padding: 10px 0;
+  }
+
+  .header-row {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo {
+    display: inline-block;
+    width: fit-content;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.03em;
+    border: 2px solid #000000;
+    padding: 4px 10px;
+    color: #000000;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 20px;
+    list-style: none;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .nav a {
+    color: #000000;
+    text-decoration: none;
+  }
+
+  .nav a:hover {
+    text-decoration: underline;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  .header-contacts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .header-contacts a {
+    color: #000000;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  section {
+    padding: 36px 0;
+    border-bottom: 2px solid #000000;
+  }
+
+  section.alt-bg {
+    background: #f7f7f7;
+  }
+
+  .block-label {
+    display: inline-block;
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1.5px solid #000000;
+    background: #ffffff;
+    padding: 2px 8px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .block-label.inverted {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  .geo-pill {
+    display: inline-block;
+    border: 1.5px solid #000000;
+    background: #f5f5f5;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: clamp(27px, 3.8vw, 44px);
+    font-weight: 800;
+    line-height: 1.08;
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    font-size: clamp(22px, 2.7vw, 31px);
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    letter-spacing: -0.015em;
+  }
+
+  h3 {
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.22;
+  }
+
+  .rhythm-line {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .muted {
+    color: #4a4a4a;
+    font-size: 13.5px;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    border: 2px solid #000000;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.2;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .btn-black {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  .btn-black:hover {
+    background: #222222;
+  }
+
+  .btn-white {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .btn-white:hover {
+    background: #efefef;
+  }
+
+  .btn-sm {
+    padding: 8px 13px;
+    font-size: 13px;
+  }
+
+  .btn-full {
+    width: 100%;
+  }
+
+  .grid-hero {
+    display: grid;
+    grid-template-columns: 1.45fr 0.55fr;
+    gap: 28px;
+    align-items: center;
+  }
+
+  .grid-quiz {
+    display: grid;
+    grid-template-columns: 0.88fr 1.12fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .grid-founder {
+    display: grid;
+    grid-template-columns: 0.82fr 1.18fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .grid-hero > *,
+  .grid-quiz > *,
+  .grid-2 > *,
+  .grid-3 > *,
+  .grid-4 > *,
+  .grid-founder > * {
+    min-width: 0;
+  }
+
+  /* Подзаголовок и 3 крупных счётчика на первом экране */
+  .sub-line {
+    font-size: 18px;
+    font-weight: 700;
+    color: #222222;
+    margin-bottom: 18px;
+  }
+
+  .counter-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .counter-box {
+    border: 2px solid #000000;
+    background: #ffffff;
+    padding: 13px 14px;
+  }
+
+  .counter-box.dark {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  .counter-num {
+    font-size: clamp(20px, 2.1vw, 27px);
+    font-weight: 800;
+    line-height: 1.08;
+    margin-bottom: 4px;
+    letter-spacing: -0.02em;
+  }
+
+  .counter-label {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .box {
+    border: 2px solid #000000;
+    background: #ffffff;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .box.featured {
+    border-width: 3px;
+    box-shadow: 5px 5px 0 #000000;
+  }
+
+  #prep .grid-4 .box {
+    justify-content: flex-start;
+  }
+
+  /* Календарь недели в Блоке 02 */
+  .week-strip {
+    background: #ffffff;
+    border: 2px solid #000000;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+
+  .week-strip-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .week-strip-title {
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .week-strip-meta {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #333333;
+  }
+
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+  }
+
+  .day-card {
+    border: 2px solid #000000;
+    background: #ffffff;
+    color: #000000;
+    padding: 10px 8px;
+    text-align: center;
+  }
+
+  .day-card.dark {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  .day-name {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    opacity: 0.75;
+    margin-bottom: 4px;
+  }
+
+  .day-val {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .case-title-big {
+    font-size: clamp(20px, 2.2vw, 25px);
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 6px;
+  }
+
+  .sub-section-head {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 18px 0 10px;
+  }
+
+  .giant-num {
+    font-size: clamp(28px, 3.2vw, 40px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+
+  .rhythm-bars {
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    gap: 4px;
+    margin-top: 12px;
+  }
+
+  .r-cell {
+    height: 20px;
+    border: 1px solid #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  .r-cell.fill {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  /* Мини-графики в карточках кейсов и потерь */
+  .case-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+  }
+
+  .mini-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 44px;
+    padding: 4px 6px;
+    border: 1.5px dashed #000000;
+    background: #f5f5f5;
+    flex-shrink: 0;
+  }
+
+  .mini-bar {
+    width: 9px;
+    background: #000000;
+  }
+
+  .mini-bar.light {
+    background: #ffffff;
+    border: 1.5px solid #000000;
+  }
+
+  .pain-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .drop-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 22px;
+  }
+
+  .drop-bars span {
+    width: 6px;
+    background: #000000;
+    display: block;
+  }
+
+  /* Заглушки медиа */
+  .media-slot {
+    border: 2px dashed #000000;
+    background: repeating-linear-gradient(
+      -45deg,
+      #ffffff,
+      #ffffff 12px,
+      #f2f2f2 12px,
+      #f2f2f2 14px
+    );
+    padding: 15px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    cursor: pointer;
+    color: #000000;
+    font-family: inherit;
+    width: 100%;
+  }
+
+  .media-slot:hover {
+    background: repeating-linear-gradient(
+      -45deg,
+      #f6f6f6,
+      #f6f6f6 12px,
+      #e8e8e8 12px,
+      #e8e8e8 14px
+    );
+  }
+
+  .media-slot.tall {
+    aspect-ratio: 9 / 14;
+    max-width: 245px;
+    margin: 0 auto;
+    min-height: 310px;
+  }
+
+  .media-slot.video-card {
+    min-height: 195px;
+    justify-content: space-between;
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .media-slot.doc-card {
+    min-height: 120px;
+    justify-content: space-between;
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .media-slot.portrait {
+    width: 112px;
+    height: 112px;
+    min-height: 112px;
+    padding: 8px;
+    cursor: default;
+    flex-shrink: 0;
+  }
+
+  .slot-tag {
+    display: inline-block;
+    background: #000000;
+    color: #ffffff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+  }
+
+  .slot-play {
+    border: 1.5px solid #000000;
+    background: #ffffff;
+    padding: 3px 9px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .clean-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .clean-list li {
+    padding-left: 15px;
+    position: relative;
+  }
+
+  .clean-list li::before {
+    content: "+";
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .steps-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .steps-list li {
+    border: 1.5px solid #000000;
+    background: #ffffff;
+    padding: 10px 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .step-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    font-size: 12.5px;
+    padding: 2px 6px;
+    background: #000000;
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+
+  /* Опрос */
+  .quiz-box {
+    border: 3px solid #000000;
+    background: #ffffff;
+    padding: 18px;
+    box-shadow: 5px 5px 0 #000000;
+  }
+
+  .quiz-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    border: 1.5px solid #000000;
+    background: #ffffff;
+    margin-bottom: 14px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: #000000;
+    width: 20%;
+    transition: width 0.2s ease;
+  }
+
+  .quiz-context-pill {
+    display: none;
+    border: 1.5px solid #000000;
+    background: #f5f5f5;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .quiz-context-pill.visible {
+    display: block;
+  }
+
+  .quiz-step {
+    display: none;
+  }
+
+  .quiz-step.active {
+    display: block;
+  }
+
+  .quiz-q {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 11px;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .quiz-opt {
+    width: 100%;
+    text-align: left;
+    border: 2px solid #000000;
+    background: #ffffff;
+    color: #000000;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .quiz-opt:hover {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  .field {
+    margin-bottom: 10px;
+  }
+
+  .field input[type="text"] {
+    width: 100%;
+    border: 2px solid #000000;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 15px;
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .field input[type="text"]::placeholder {
+    font-size: 13.5px;
+    color: #666666;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 10px 0 12px;
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+
+  .checkbox-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin-top: 1px;
+    flex-shrink: 0;
+    accent-color: #000000;
+    cursor: pointer;
+  }
+
+  .checkbox-row a {
+    color: #000000;
+    font-weight: 700;
+  }
+
+  .quiz-error {
+    display: none;
+    border: 1.5px solid #000000;
+    background: #f5f5f5;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .quiz-error.show {
+    display: block;
+  }
+
+  .proto-route-note {
+    margin-top: 10px;
+    border: 1.5px dashed #000000;
+    background: #f5f5f5;
+    padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+  }
+
+  .format-subtitle {
+    font-size: 13px;
+    font-weight: 700;
+    color: #4a4a4a;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #000000;
+  }
+
+  .tags-bar {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .tag-chip {
+    border: 1.5px solid #000000;
+    background: #ffffff;
+    padding: 4px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .strip-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    border: 2px solid #000000;
+    background: #ffffff;
+    padding: 16px 18px;
+  }
+
+  .strip-bar.sub {
+    margin-top: 10px;
+    border-width: 1.5px;
+    background: #f5f5f5;
+    padding: 12px 16px;
+  }
+
+  .founder-top {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  details.faq-item {
+    border: 2px solid #000000;
+    background: #ffffff;
+  }
+
+  details.faq-item summary {
+    padding: 12px 15px;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  details.faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details.faq-item summary::after {
+    content: "+";
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 18px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  details.faq-item[open] summary::after {
+    content: "-";
+  }
+
+  details.faq-item[open] summary {
+    border-bottom: 1.5px solid #000000;
+    background: #f5f5f5;
+  }
+
+  .faq-body {
+    padding: 11px 15px 13px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  footer {
+    background: #f5f5f5;
+    padding: 26px 0 32px;
+    font-size: 12.5px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid #000000;
+    margin-bottom: 12px;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  .footer-links a,
+  footer a {
+    color: #000000;
+    font-weight: 700;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+
+  .legal-footnote {
+    font-size: 11px;
+    color: #4a4a4a;
+    margin-top: 8px;
+  }
+
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.94);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-bg.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 480px;
+    border: 3px solid #000000;
+    background: #ffffff;
+    padding: 18px;
+    box-shadow: 6px 6px 0 #000000;
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 2px solid #000000;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+
+  .mobile-sticky {
+    display: none;
+  }
+
+  @media (max-width: 960px) {
+    .header-row {
+      flex-wrap: wrap;
+    }
+    .grid-hero,
+    .grid-quiz,
+    .grid-founder,
+    .grid-3,
+    .grid-4,
+    .counter-row {
+      grid-template-columns: 1fr;
+    }
+    .header-contacts {
+      display: none;
+    }
+    .media-slot.tall {
+      max-width: 100%;
+      aspect-ratio: auto;
+      min-height: 170px;
+    }
+    .media-slot.video-card {
+      min-height: 135px;
+    }
+    .strip-bar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .container {
+      padding: 0 16px;
+    }
+    .header-row {
+      gap: 8px;
+    }
+    .logo {
+      font-size: 13px;
+      padding: 4px 8px;
+    }
+    .header-right .btn-sm {
+      font-size: 12.5px;
+      padding: 7px 10px;
+      white-space: nowrap;
+    }
+    .nav {
+      display: none;
+    }
+    section {
+      padding: 24px 0;
+    }
+    .grid-2,
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+    .week-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .day-card:last-child {
+      grid-column: 1 / -1;
+    }
+    .btn-row .btn {
+      width: 100%;
+    }
+    .mobile-sticky {
+      display: flex;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 90;
+      background: #ffffff;
+      border-top: 2px solid #000000;
+      padding: 9px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mobile-sticky-text {
+      min-width: 0;
+      font-size: 12.5px;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+    .mobile-sticky .btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    footer {
+      padding-bottom: 82px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="proto-note">ПРОТОТИП v5 · ПОНЯТНЫЙ КАЛЕНДАРЬ НЕДЕЛИ, КЕЙСЫ И ПРИМЕРЫ ДОКУМЕНТОВ</div>
+
+<header>
+  <div class="container">
+    <div class="header-row">
+      <a href="#hero" class="logo">KARPOV PRODUCTION</a>
+
+      <ul class="nav">
+        <li><a href="#cases">Кейсы</a></li>
+        <li><a href="#videos">Видео</a></li>
+        <li><a href="#formats">Форматы</a></li>
+        <li><a href="#faq">Вопросы</a></li>
+      </ul>
+
+      <div class="header-right">
+        <div class="header-contacts">
+          <a href="https://t.me/frankiemoor" target="_blank" rel="noopener">@frankiemoor</a>
+          <a href="tel:+79649999443">+7 964 999-94-43</a>
+        </div>
+        <button type="button" class="btn btn-black btn-sm" onclick="goToQuiz()">Разобрать профиль</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- БЛОК 01 -->
+<section id="hero">
+  <div class="container">
+    <span class="block-label">Блок 01</span>
+    <div class="grid-hero">
+      <div>
+        <div class="geo-pill">Москва (наш оператор) · Весь мир (удалённо)</div>
+        <h1>Ведение соцсетей и Reels для бизнеса под ключ</h1>
+        <p class="sub-line">Строим контент на цифрах конкурентов</p>
+
+        <div class="counter-row">
+          <div class="counter-box">
+            <div class="counter-num">1 ДЕНЬ</div>
+            <div class="counter-label">вашего участия в месяц</div>
+          </div>
+          <div class="counter-box dark">
+            <div class="counter-num">33 ЕДИНИЦЫ</div>
+            <div class="counter-label">контента на 30 дней</div>
+          </div>
+          <div class="counter-box">
+            <div class="counter-num">7 ДНЕЙ</div>
+            <div class="counter-label">шаг замера статистики</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-black" onclick="goToQuiz()">Бесплатный разбор (3 слайда)</button>
+          <a href="#videos" class="btn btn-white">Примеры видео</a>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" class="media-slot tall" onclick="openPreview('Видео 9:16 на главном экране', 'В финальной версии здесь вертикальный плеер 9:16 со звуком: STEP AUTO, 3D-разбор трёх моделей за 37 секунд.')">
+          <span class="slot-tag">Видео 9:16 со звуком</span>
+          <strong>STEP AUTO · 3D-разбор (37 сек)</strong>
+          <span class="slot-play">Плеер</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- БЛОК 02 -->
+<section id="cases" class="alt-bg">
+  <div class="container">
+    <span class="block-label">Блок 02 · Цифры и кейсы</span>
+    <h2>1-2 заявки окупают месяц работы при чеке от 50 000 ₽</h2>
+
+    <div class="week-strip">
+      <div class="week-strip-head">
+        <div class="week-strip-title">Пример вашей недели: профиль живой каждый день</div>
+        <div class="week-strip-meta">За месяц: 15 Reels • 6 каруселей • 12 серий Stories</div>
+      </div>
+      <div class="week-grid">
+        <div class="day-card dark">
+          <div class="day-name">Пн</div>
+          <div class="day-val">Reels</div>
+        </div>
+        <div class="day-card">
+          <div class="day-name">Вт</div>
+          <div class="day-val">Stories</div>
+        </div>
+        <div class="day-card dark">
+          <div class="day-name">Ср</div>
+          <div class="day-val">Reels</div>
+        </div>
+        <div class="day-card">
+          <div class="day-name">Чт</div>
+          <div class="day-val">Карусель</div>
+        </div>
+        <div class="day-card dark">
+          <div class="day-name">Пт</div>
+          <div class="day-val">Reels</div>
+        </div>
+        <div class="day-card">
+          <div class="day-name">Сб</div>
+          <div class="day-val">Stories</div>
+        </div>
+        <div class="day-card">
+          <div class="day-name">Вс</div>
+          <div class="day-val">Карусель + Stories</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="box">
+        <div class="case-row">
+          <div>
+            <div class="giant-num">60 000 ₽</div>
+            <h3>Не школа Kids</h3>
+            <div class="muted">В кассу с 1 заявки из Instagram*</div>
+          </div>
+          <div class="mini-chart" title="Слот графика кейса">
+            <span class="mini-bar light" style="height:12px;"></span>
+            <span class="mini-bar light" style="height:18px;"></span>
+            <span class="mini-bar" style="height:34px;"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="case-row">
+          <div>
+            <div class="giant-num">160 000+</div>
+            <h3>@leysanhafizova.design</h3>
+            <div class="muted">Холодных просмотров в пробном режиме</div>
+          </div>
+          <div class="mini-chart" title="Слот графика охватов">
+            <span class="mini-bar light" style="height:10px;"></span>
+            <span class="mini-bar light" style="height:16px;"></span>
+            <span class="mini-bar" style="height:26px;"></span>
+            <span class="mini-bar" style="height:36px;"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div>
+          <div class="case-title-big">Автобизнес на потоке</div>
+          <h3>Автоподбор STEP AUTO и техцентр XT TUNING</h3>
+          <div class="muted">Постоянные съёмки в цеху и авто, чистый звук и наглядная графика</div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div>
+          <div class="case-title-big">Опыт крупных объектов</div>
+          <h3>Застройщик Capital Group, заводы SISECAM и RUSCAM, университет МАИ</h3>
+          <div class="muted">Снимаем на производствах и стройках строго по правилам объекта</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- БЛОК 03 -->
+<section id="quiz">
+  <div class="container">
+    <span class="block-label inverted">Блок 03 · Опрос</span>
+    <div class="grid-quiz">
+      <div>
+        <h2>Бесплатный разбор профиля на 3 слайдах</h2>
+        <ul class="steps-list">
+          <li><span class="step-num">01</span><span>4 вопроса за 30 секунд</span></li>
+          <li><span class="step-num">02</span><span>3 слайда разбора + 3 ролика конкурентов</span></li>
+          <li><span class="step-num">03</span><span>10-15 мин онлайн показ макета и сметы</span></li>
+        </ul>
+      </div>
+
+      <div class="quiz-box" id="quiz-card">
+        <div class="quiz-top">
+          <span id="quiz-step-label">Шаг 1 из 5</span>
+          <span id="quiz-step-percent">20%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="quiz-progress"></div>
+        </div>
+
+        <div id="quiz-format-pill" class="quiz-context-pill"></div>
+        <div id="quiz-error" class="quiz-error"></div>
+
+        <div class="quiz-step active" id="q-step-1">
+          <div class="quiz-q">Ссылка на профиль или сайт</div>
+          <div class="field">
+            <input type="text" id="q-link" placeholder="@vash_profil или сайт.рф">
+          </div>
+          <button type="button" class="btn btn-black btn-full" onclick="nextFromStep1()">Далее -&gt;</button>
+        </div>
+
+        <div class="quiz-step" id="q-step-2">
+          <div class="quiz-q">Где ваш бизнес?</div>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="pickGeo('Москва (с нашим оператором)')">
+              <span>Москва (с нашим оператором)</span><span class="mono">-&gt;</span>
+            </button>
+            <button type="button" class="quiz-opt" onclick="pickGeo('МО или другой город РФ')">
+              <span>МО или другой город РФ</span><span class="mono">-&gt;</span>
+            </button>
+            <button type="button" class="quiz-opt" onclick="pickGeo('Другая страна')">
+              <span>Другая страна</span><span class="mono">-&gt;</span>
+            </button>
+          </div>
+          <button type="button" class="btn btn-white btn-sm" onclick="goStep(1)">&lt;- Назад</button>
+        </div>
+
+        <div class="quiz-step" id="q-step-3">
+          <div class="quiz-q">Ваша роль?</div>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="pickRole('owner', 'Собственник бизнеса')">
+              <span>Собственник бизнеса</span><span class="mono">-&gt;</span>
+            </button>
+            <button type="button" class="quiz-opt" onclick="pickRole('manager', 'Руководитель / маркетолог')">
+              <span>Руководитель / маркетолог</span><span class="mono">-&gt;</span>
+            </button>
+            <button type="button" class="quiz-opt" onclick="pickRole('self', 'Веду соцсети сам')">
+              <span>Веду соцсети сам</span><span class="mono">-&gt;</span>
+            </button>
+            <button type="button" class="quiz-opt" onclick="pickRole('partner', 'Партнёр / агентство (15%)')">
+              <span>Партнёр / агентство (15%)</span><span class="mono">-&gt;</span>
+            </button>
+          </div>
+          <button type="button" class="btn btn-white btn-sm" onclick="goStep(2)">&lt;- Назад</button>
+        </div>
+
+        <div class="quiz-step" id="q-step-4">
+          <div class="quiz-q">Оборот в месяц?</div>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="pickRevenue('under300', 'До 300 000 ₽')">
+              <span>До 300 000 ₽</span><span class="mono">-&gt;</span>
+            </button>
+            <button type="button" class="quiz-opt" onclick="pickRevenue('300to1000', '300 000 - 1 000 000 ₽')">
+              <span>300 000 - 1 000 000 ₽</span><span class="mono">-&gt;</span>
+            </button>
+            <button type="button" class="quiz-opt" onclick="pickRevenue('over1000', 'От 1 000 000 ₽')">
+              <span>От 1 000 000 ₽</span><span class="mono">-&gt;</span>
+            </button>
+          </div>
+          <button type="button" class="btn btn-white btn-sm" onclick="goStep(3)">&lt;- Назад</button>
+        </div>
+
+        <div class="quiz-step" id="q-step-5">
+          <div class="quiz-q">Куда прислать 3 слайда?</div>
+          <div class="field">
+            <input type="text" id="q-name" placeholder="Ваше имя">
+          </div>
+          <div class="field">
+            <input type="text" id="q-contact" placeholder="Telegram (@ник) или телефон">
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="q-consent">
+            <span>Даю <a href="#consent" onclick="openLegalModal(event, 'consent')">согласие</a> и принимаю <a href="#privacy" onclick="openLegalModal(event, 'privacy')">Политику</a></span>
+          </label>
+          <button type="button" class="btn btn-black btn-full" onclick="submitQuiz()">Получить 3 слайда</button>
+          <div style="margin-top:8px;">
+            <button type="button" class="btn btn-white btn-sm" onclick="backFromStep5()">&lt;- Назад</button>
+          </div>
+        </div>
+
+        <div class="quiz-step" id="q-result">
+          <span class="block-label inverted" id="q-result-badge">Готово</span>
+          <h3 id="q-result-title" style="margin-bottom:6px;"></h3>
+          <p id="q-result-text" style="font-size:14px; margin-bottom:12px;"></p>
+          <a id="q-result-btn" href="https://t.me/karpov_razbor_bot" target="_blank" rel="noopener" class="btn btn-black btn-full"></a>
+          <div id="q-proto-summary" class="proto-route-note"></div>
+          <div style="margin-top:8px;">
+            <button type="button" class="btn btn-white btn-sm btn-full" onclick="resetQuiz()">Пройти заново</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- БЛОК 04 -->
+<section id="pains" class="alt-bg">
+  <div class="container">
+    <span class="block-label">Блок 04 · Потери бюджета</span>
+    <h2>Почему бюджет на контент уходит впустую</h2>
+
+    <div class="grid-2">
+      <div class="box">
+        <div class="pain-head">
+          <span class="slot-tag">01</span>
+          <div class="drop-bars" aria-hidden="true">
+            <span style="height:20px;"></span><span style="height:13px;"></span><span style="height:6px;"></span><span style="height:2px;"></span>
+          </div>
+        </div>
+        <h3>Реклама встала - поток заявок сразу ноль</h3>
+      </div>
+
+      <div class="box">
+        <div class="pain-head">
+          <span class="slot-tag">02</span>
+          <div class="drop-bars" aria-hidden="true">
+            <span style="height:18px;"></span><span style="height:12px;"></span><span style="height:7px;"></span><span style="height:3px;"></span>
+          </div>
+        </div>
+        <h3>Вечерами сами правите тексты за подрядчиков</h3>
+      </div>
+
+      <div class="box">
+        <div class="pain-head">
+          <span class="slot-tag">03</span>
+          <div class="drop-bars" aria-hidden="true">
+            <span style="height:20px;"></span><span style="height:18px;"></span><span style="height:4px;"></span><span style="height:2px;"></span>
+          </div>
+        </div>
+        <h3>Шутки собирают зевак, а касса пустая</h3>
+      </div>
+
+      <div class="box">
+        <div class="pain-head">
+          <span class="slot-tag">04</span>
+          <div class="drop-bars" aria-hidden="true">
+            <span style="height:16px;"></span><span style="height:8px;"></span><span style="height:2px;"></span><span style="height:2px;"></span>
+          </div>
+        </div>
+        <h3>Профиль молчит неделями - клиенты уходят</h3>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- БЛОК 05 -->
+<section id="prep">
+  <div class="container">
+    <span class="block-label">Блок 05 · До съёмок</span>
+    <h2>До съёмок разбираем 10-15 конкурентов</h2>
+
+    <div class="grid-4" style="margin-bottom:14px;">
+      <div class="box">
+        <span class="slot-tag">01</span>
+        <h3>Срез цен и доплат конкурентов</h3>
+      </div>
+      <div class="box">
+        <span class="slot-tag">02</span>
+        <h3>Вопросы и страхи покупателей</h3>
+      </div>
+      <div class="box">
+        <span class="slot-tag">03</span>
+        <h3>Отбор уже залетевших тем</h3>
+      </div>
+      <div class="box">
+        <span class="slot-tag">04</span>
+        <h3>Упаковка шапки, закрепов и памятки</h3>
+      </div>
+    </div>
+
+    <div class="sub-section-head">Что вы получаете на руки до съёмок (примеры наших реальных файлов):</div>
+
+    <div class="grid-3">
+      <button type="button" class="media-slot doc-card" onclick="openPreview('Таблица разбора цен и условий конкурентов', 'В финальной версии сайта по нажатию открывается реальный скриншот нашей таблицы сравнения 10-15 конкурентов.')">
+        <span class="slot-tag">Пример скриншота 1</span>
+        <strong>Таблица разбора цен и условий конкурентов</strong>
+        <span class="slot-play">Посмотреть пример</span>
+      </button>
+
+      <button type="button" class="media-slot doc-card" onclick="openPreview('Готовая PDF-памятка для ваших покупателей', 'В финальной версии сайта по нажатию открывается реальный пример полезного PDF-файла, который помогает переводить зрителей в заявки.')">
+        <span class="slot-tag">Пример скриншота 2</span>
+        <strong>Готовая PDF-памятка для ваших покупателей</strong>
+        <span class="slot-play">Посмотреть пример</span>
+      </button>
+
+      <button type="button" class="media-slot doc-card" onclick="openPreview('Дизайн каруселей и Stories под ваш стиль', 'В финальной версии сайта по нажатию открывается наглядное сравнение: пример, который прислал клиент, и наш готовый дизайн под его бизнес.')">
+        <span class="slot-tag">Пример скриншота 3</span>
+        <strong>Дизайн каруселей и Stories под ваш стиль</strong>
+        <span class="slot-play">Посмотреть пример</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- БЛОК 06 -->
+<section id="videos" class="alt-bg">
+  <div class="container">
+    <span class="block-label">Блок 06 · Примеры видео 9:16</span>
+    <h2>Живые примеры роликов со звуком</h2>
+
+    <div class="grid-4" style="margin-bottom:16px;">
+      <button type="button" class="media-slot video-card" onclick="openPreview('Живая съёмка на объекте', 'Плеер 9:16 со звуком: XT TUNING и CHLN.')">
+        <span class="slot-tag">2 примера</span>
+        <div>
+          <h3>Живая съёмка на объекте</h3>
+          <div class="muted">XT TUNING • CHLN</div>
+        </div>
+        <span class="slot-play">Смотреть</span>
+      </button>
+
+      <button type="button" class="media-slot video-card" onclick="openPreview('Шторка «Было - Стало»', 'Плеер 9:16 со звуком: STEP AUTO (26 сек).')">
+        <span class="slot-tag">26 сек</span>
+        <div>
+          <h3>Шторка «Было - Стало»</h3>
+          <div class="muted">STEP AUTO</div>
+        </div>
+        <span class="slot-play">Смотреть</span>
+      </button>
+
+      <button type="button" class="media-slot video-card" onclick="openPreview('0 часов перед камерой', 'Плеер 9:16 со звуком: ролики по фото и голосу.')">
+        <span class="slot-tag">2 примера</span>
+        <div>
+          <h3>0 часов перед камерой</h3>
+          <div class="muted">По фото и голосу</div>
+        </div>
+        <span class="slot-play">Смотреть</span>
+      </button>
+
+      <button type="button" class="media-slot video-card" onclick="openPreview('Экспертные и 3D-разборы', 'Плеер 9:16 со звуком: STEP AUTO 3D и CHLN.')">
+        <span class="slot-tag">2 примера</span>
+        <div>
+          <h3>Экспертные и 3D-разборы</h3>
+          <div class="muted">STEP AUTO 3D • CHLN</div>
+        </div>
+        <span class="slot-play">Смотреть</span>
+      </button>
+    </div>
+
+    <button type="button" class="btn btn-black" onclick="goToQuiz()">Хочу такой же уровень - получить разбор</button>
+  </div>
+</section>
+
+<!-- БЛОК 07 -->
+<section id="shooting">
+  <div class="container">
+    <span class="block-label">Блок 07 · Съёмка</span>
+    <h2>1 день съёмки без зубрёжки текста</h2>
+
+    <div class="grid-2">
+      <div class="box">
+        <div>
+          <span class="block-label inverted">Москва (в пределах города)</span>
+          <h3 style="margin-bottom:8px;">Приезжает наш оператор</h3>
+          <ul class="clean-list">
+            <li>Петлички, стабилизатор и штатив</li>
+            <li>По 1-2 фразы живьём без зубрёжки</li>
+            <li>Студии и выезд за МКАД - отдельно</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box">
+        <div>
+          <span class="block-label">МО, Россия и весь мир</span>
+          <h3 style="margin-bottom:8px;">Удалённо по памятке</h3>
+          <ul class="clean-list">
+            <li>Те же 15 или 25 Reels в месяц</li>
+            <li>Пошаговая памятка и покадровый план</li>
+            <li>Весь монтаж, звук и выкладка на нас</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- БЛОК 08 -->
+<section id="formats" class="alt-bg">
+  <div class="container">
+    <span class="block-label">Блок 08 · Форматы</span>
+    <h2>3 формата работы на 30 дней</h2>
+    <p class="muted" style="margin-bottom:14px;">Точную смету открываем на 10-15 мин онлайн Тест-драйве.</p>
+
+    <div class="grid-3">
+      <div class="box">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <span class="block-label">Формат 01</span>
+          <h3>«Присутствие»</h3>
+          <div class="format-subtitle">Без видео</div>
+          <ul class="clean-list">
+            <li>Упаковка и план 30 дней</li>
+            <li>6 каруселей / постов</li>
+            <li>10 серий Stories</li>
+            <li>Выкладка и статистика</li>
+          </ul>
+        </div>
+        <button type="button" class="btn btn-white btn-full" onclick="goToQuiz('«Присутствие»')">Узнать условия</button>
+      </div>
+
+      <div class="box featured">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <span class="block-label inverted">Формат 02 · Основной</span>
+          <h3>«Оптимальный»</h3>
+          <div class="format-subtitle">33 единицы / мес</div>
+          <ul class="clean-list">
+            <li>Разбор конкурентов и стратегия</li>
+            <li>1 день съёмки в Москве (или по памятке)</li>
+            <li>15 Reels (каждые 2 дня)</li>
+            <li>6 каруселей</li>
+            <li>12 серий Stories</li>
+            <li>Статистика каждые 7 дней</li>
+          </ul>
+        </div>
+        <button type="button" class="btn btn-black btn-full" onclick="goToQuiz('«Оптимальный»')">Примерить формат</button>
+      </div>
+
+      <div class="box">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <span class="block-label">Формат 03</span>
+          <h3>«Максимальный»</h3>
+          <div class="format-subtitle">Каждый день + сети</div>
+          <ul class="clean-list">
+            <li>Стратегия + PDF-памятка</li>
+            <li>2 дня съёмки в Москве (или по памятке)</li>
+            <li>25 Reels</li>
+            <li>8 каруселей</li>
+            <li>20 серий Stories</li>
+            <li>3 доп. соцсети или 4 статьи Дзен</li>
+          </ul>
+        </div>
+        <button type="button" class="btn btn-white btn-full" onclick="goToQuiz('«Максимальный»')">Обсудить формат</button>
+      </div>
+    </div>
+
+    <div class="tags-bar">
+      <span>Доп. опции:</span>
+      <span class="tag-chip">5-6 соцсетей</span>
+      <span class="tag-chip">Threads</span>
+      <span class="tag-chip">Яндекс Дзен</span>
+      <span class="tag-chip">Автовыдача в Telegram</span>
+      <span class="tag-chip">Цифровой образ</span>
+    </div>
+  </div>
+</section>
+
+<!-- БЛОК 09 -->
+<section id="magnet">
+  <div class="container">
+    <span class="block-label">Блок 09 · Памятка и партнёрка</span>
+    <div class="strip-bar">
+      <h3>Бесплатная PDF-памятка: как получать заявки из Reels</h3>
+      <a href="https://t.me/karpov_razbor_bot?start=site_pdf" target="_blank" rel="noopener" class="btn btn-black" style="flex-shrink:0;">Забрать в @karpov_razbor_bot</a>
+    </div>
+    <div class="strip-bar sub">
+      <strong>Партнёрам и маркетологам: 15% с первого месяца за рекомендацию</strong>
+      <a href="https://t.me/karpov_razbor_bot?start=site_partner" target="_blank" rel="noopener" class="btn btn-white btn-sm" style="flex-shrink:0;">Условия 15%</a>
+    </div>
+  </div>
+</section>
+
+<!-- БЛОК 10 -->
+<section id="faq" class="alt-bg">
+  <div class="container">
+    <span class="block-label">Блок 10 · Договор и вопросы</span>
+    <h2>Договор ИП, 2 круга правок, права ваши</h2>
+
+    <div class="grid-founder">
+      <div class="box">
+        <div class="founder-top">
+          <div class="media-slot portrait">
+            <span class="slot-tag">Фото</span>
+            <strong style="font-size:11px;">Д. Карпов</strong>
+          </div>
+          <div>
+            <h3>Дмитрий Карпов</h3>
+            <div class="muted" style="margin-bottom:6px;">Основатель KARPOV PRODUCTION</div>
+            <div style="font-size:13.5px;">«До оплаты разбираем конкурентов и показываем макет вашей страницы».</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <a href="https://t.me/frankiemoor" target="_blank" rel="noopener" class="btn btn-black btn-sm">@frankiemoor</a>
+          <a href="tel:+79649999443" class="btn btn-white btn-sm">+7 964 999-94-43</a>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>1. Сработает ли в узкой нише?</summary>
+          <div class="faq-body">До оплаты проверяем спрос и ролики конкурентов именно в вашей нише. Ролики также дублируются в ВК, YouTube Shorts, Telegram, TikTok и Дзен.</div>
+        </details>
+        <details class="faq-item">
+          <summary>2. Не перепутаете цены и детали?</summary>
+          <div class="faq-body">Фиксируем паспорт ваших цен и условий под запись. Сдаём материалы на проверку пачками на 1-2 недели вперёд.</div>
+        </details>
+        <details class="faq-item">
+          <summary>3. Кто отвечает клиентам в чатах?</summary>
+          <div class="faq-body">Переписку ведёт ваша сторона. Мы настраиваем понятную ссылку в шапке и при желании автовыдачу памятки в Telegram.</div>
+        </details>
+        <details class="faq-item">
+          <summary>4. Сколько правок и чьи права?</summary>
+          <div class="faq-body">2 бесплатных круга правок на каждый материал по договору. Все права на ролики и макеты переходят вам навсегда.</div>
+        </details>
+        <details class="faq-item">
+          <summary>5. Работаете с ИП и ООО по счёту?</summary>
+          <div class="faq-body">Да, по договору ИП с закрывающими актами и ЭДО, безнал на расчётный счёт.</div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- БЛОК 11 -->
+<section id="final-action">
+  <div class="container">
+    <span class="block-label inverted">Блок 11</span>
+    <div class="strip-bar" style="border-width:3px; box-shadow:5px 5px 0 #000000;">
+      <h2 style="margin-bottom:0;">Получите разбор вашей страницы на 3 слайдах</h2>
+      <div class="btn-row" style="flex-shrink:0;">
+        <button type="button" class="btn btn-black" onclick="goToQuiz()">Пройти опрос за 30 сек</button>
+        <a href="https://t.me/frankiemoor" target="_blank" rel="noopener" class="btn btn-white">Telegram @frankiemoor</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <strong>KARPOV PRODUCTION</strong> · ИП Карпов Дмитрий Владимирович · ИНН 645207077868 · ОГРНИП 322645700010076
+        <div style="margin-top:4px;"><a href="tel:+79649999443">+7 964 999-94-43</a> · <a href="https://t.me/frankiemoor" target="_blank" rel="noopener">@frankiemoor</a> · <a href="mailto:karpovproductionspace@yandex.ru">karpovproductionspace@yandex.ru</a></div>
+      </div>
+      <div>
+        <div class="footer-links" style="margin-top:0;">
+          <a href="https://www.instagram.com/karpov_prod/" target="_blank" rel="noopener">Instagram*</a>
+          <a href="https://t.me/karpov_production" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://www.youtube.com/@karpovproduction" target="_blank" rel="noopener">YouTube</a>
+          <a href="https://vk.ru/karpovprod" target="_blank" rel="noopener">ВК</a>
+          <a href="https://dzen.ru/karpov_prod" target="_blank" rel="noopener">Дзен</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-links" style="margin-top:0;">
+      <a href="#privacy" onclick="openLegalModal(event, 'privacy')">Политика</a>
+      <a href="#consent" onclick="openLegalModal(event, 'consent')">Согласие 152-ФЗ</a>
+      <a href="#articles-note" onclick="openArticlesModal(event)">Статьи (/articles/)</a>
+    </div>
+
+    <p class="legal-footnote">*Meta Platforms Inc. (Instagram, Threads) признана экстремистской организацией и запрещена в РФ.</p>
+  </div>
+</footer>
+
+<div class="mobile-sticky">
+  <div class="mobile-sticky-text">Разбор профиля (3 слайда)</div>
+  <button type="button" class="btn btn-black btn-sm" onclick="goToQuiz()">Опрос</button>
+</div>
+
+<div id="preview-modal" class="modal-bg" onclick="closePreviewBg(event)">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="preview-title" style="font-size:15px;">Просмотр</strong>
+      <button type="button" class="btn btn-white btn-sm" onclick="closePreview()">Закрыть</button>
+    </div>
+    <p id="preview-body" style="font-size:14px; line-height:1.45;"></p>
+  </div>
+</div>
+
+<script>
+  const quizState = {
+    step: 1, selectedFormat: '', link: '', geo: '', roleKey: '', roleLabel: '',
+    revenueKey: '', revenueLabel: '', name: '', contact: ''
+  };
+
+  function goToQuiz(formatName) {
+    if (formatName) {
+      quizState.selectedFormat = formatName;
+      const pill = document.getElementById('quiz-format-pill');
+      pill.textContent = 'Формат: ' + formatName;
+      pill.classList.add('visible');
+    }
+    const target = document.getElementById('quiz');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () {
+      if (quizState.step === 1) {
+        const input = document.getElementById('q-link');
+        if (input) input.focus({ preventScroll: true });
+      }
+    }, 400);
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('quiz-error');
+    el.textContent = msg || '';
+    el.classList.toggle('show', Boolean(msg));
+  }
+
+  function goStep(stepNum) {
+    showError('');
+    quizState.step = stepNum;
+    ['q-step-1', 'q-step-2', 'q-step-3', 'q-step-4', 'q-step-5', 'q-result'].forEach(function (id) {
+      document.getElementById(id).classList.remove('active');
+    });
+    document.getElementById('q-step-' + stepNum).classList.add('active');
+    const isShortPath = (quizState.roleKey === 'self' || quizState.roleKey === 'partner') && stepNum === 5;
+    const totalSteps = isShortPath ? 4 : 5;
+    const displayStep = isShortPath ? 4 : stepNum;
+    const percent = isShortPath ? 90 : Math.min(stepNum * 20, 95);
+    document.getElementById('quiz-step-label').textContent = 'Шаг ' + displayStep + ' из ' + totalSteps;
+    document.getElementById('quiz-step-percent').textContent = percent + '%';
+    document.getElementById('quiz-progress').style.width = percent + '%';
+  }
+
+  function nextFromStep1() {
+    const val = document.getElementById('q-link').value.trim();
+    if (!val) {
+      showError('Укажите ссылку или нишу и город.');
+      return;
+    }
+    quizState.link = val;
+    goStep(2);
+  }
+
+  function pickGeo(label) { quizState.geo = label; goStep(3); }
+
+  function pickRole(key, label) {
+    quizState.roleKey = key;
+    quizState.roleLabel = label;
+    if (key === 'self' || key === 'partner') {
+      quizState.revenueKey = 'skipped';
+      goStep(5);
+    } else {
+      goStep(4);
+    }
+  }
+
+  function pickRevenue(key, label) { quizState.revenueKey = key; quizState.revenueLabel = label; goStep(5); }
+
+  function backFromStep5() {
+    goStep((quizState.roleKey === 'self' || quizState.roleKey === 'partner') ? 3 : 4);
+  }
+
+  function submitQuiz() {
+    const name = document.getElementById('q-name').value.trim();
+    const contact = document.getElementById('q-contact').value.trim();
+    const consent = document.getElementById('q-consent').checked;
+    if (!name || !contact) { showError('Заполните имя и контакт.'); return; }
+    if (!consent) { showError('Отметьте согласие на обработку данных.'); return; }
+
+    showError('');
+    quizState.name = name;
+    quizState.contact = contact;
+
+    let route = 'ab';
+    if (quizState.roleKey === 'partner') route = 'partner';
+    else if (quizState.roleKey === 'self' || quizState.revenueKey === 'under300') route = 'c';
+
+    ['q-step-1', 'q-step-2', 'q-step-3', 'q-step-4', 'q-step-5'].forEach(function (id) {
+      document.getElementById(id).classList.remove('active');
+    });
+    document.getElementById('q-result').classList.add('active');
+    document.getElementById('quiz-step-label').textContent = 'Готово';
+    document.getElementById('quiz-step-percent').textContent = '100%';
+    document.getElementById('quiz-progress').style.width = '100%';
+
+    const badge = document.getElementById('q-result-badge');
+    const title = document.getElementById('q-result-title');
+    const text = document.getElementById('q-result-text');
+    const btn = document.getElementById('q-result-btn');
+    const summary = document.getElementById('q-proto-summary');
+
+    if (route === 'ab') {
+      badge.textContent = 'Маршрут 1 · Разбор профиля';
+      title.textContent = 'Ссылку приняли!';
+      text.textContent = 'Пришлём 3 слайда разбора в Telegram в течение рабочего дня. Пока ждёте, заберите PDF-памятку в боте.';
+      btn.textContent = 'Забрать PDF в @karpov_razbor_bot';
+      btn.href = 'https://t.me/karpov_razbor_bot?start=site_ab';
+      summary.textContent = 'Прототип: сработал маршрут 1 (целевой запрос).';
+    } else if (route === 'c') {
+      badge.textContent = 'Маршрут 2 · Бот';
+      title.textContent = 'Спасибо за ответы!';
+      text.textContent = 'Переходите в бота: заберёте бесплатную PDF-памятку и спецпредложение на 10 готовых сценариев Reels.';
+      btn.textContent = 'Открыть @karpov_razbor_bot';
+      btn.href = 'https://t.me/karpov_razbor_bot?start=site_c';
+      summary.textContent = 'Прототип: сработал маршрут 2 (перевод в бота).';
+    } else {
+      badge.textContent = 'Маршрут 3 · Партнёрка 15%';
+      title.textContent = 'Условия партнёрки в боте';
+      text.textContent = 'Выплата 15% с первого оплаченного месяца клиента и прямая связь с Дмитрием.';
+      btn.textContent = 'Открыть условия 15% в боте';
+      btn.href = 'https://t.me/karpov_razbor_bot?start=site_partner';
+      summary.textContent = 'Прототип: сработал маршрут 3 (партнёрка 15%).';
+    }
+  }
+
+  function resetQuiz() {
+    quizState.link = ''; quizState.geo = ''; quizState.roleKey = ''; quizState.revenueKey = '';
+    document.getElementById('q-link').value = '';
+    document.getElementById('q-name').value = '';
+    document.getElementById('q-contact').value = '';
+    document.getElementById('q-consent').checked = false;
+    goStep(1);
+  }
+
+  function openPreview(title, body) {
+    document.getElementById('preview-title').textContent = title;
+    document.getElementById('preview-body').textContent = body;
+    document.getElementById('preview-modal').classList.add('open');
+  }
+
+  function openLegalModal(e, type) {
+    e.preventDefault();
+    if (type === 'privacy') {
+      openPreview('Политика (152-ФЗ)', 'ИП Карпов Дмитрий Владимирович, ИНН 645207077868, ОГРНИП 322645700010076, karpovproductionspace@yandex.ru. В финале откроется /privacy.html.');
+    } else {
+      openPreview('Согласие (152-ФЗ)', 'Согласие на обработку имени, ссылки и контакта для разбора профиля. В финале откроется /consent.html.');
+    }
+  }
+
+  function openArticlesModal(e) {
+    e.preventDefault();
+    openPreview('Раздел статей (/articles/)', 'На Шаге 4 здесь будут 30 коммерческих SEO-статей со встроенным опросом.');
+  }
+
+  function closePreview() { document.getElementById('preview-modal').classList.remove('open'); }
+  function closePreviewBg(e) { if (e.target.id === 'preview-modal') closePreview(); }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePreview(); });
+</script>
+</body>
+</html>
