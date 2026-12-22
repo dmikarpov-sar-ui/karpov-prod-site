@@ -69,15 +69,22 @@
     color: var(--text);
     background: var(--bg);
     scroll-behavior: smooth;
-    overflow-x: clip;
   }
 
   body {
     background: var(--bg);
     color: var(--text);
     width: 100%;
-    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
+  }
+
+  #quiz,
+  #shooting,
+  #magnet,
+  #faq,
+  #final-action,
+  footer {
+    overflow-x: hidden;
   }
 
   .mono {
@@ -1800,11 +1807,6 @@
     transform: scaleX(1);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .scroll-laser { display: none; }
-    .bw-mask { overflow: visible; }
-  }
-
   /* ---------- Bark Studio Pinned-Stage Scroll Storytelling Architecture ---------- */
   :root {
     --header-h: 62px;
@@ -1828,11 +1830,13 @@
   #formats.pin-track { height: 255vh; }
 
   .pin-stage {
+    position: -webkit-sticky;
     position: sticky;
     top: var(--header-h, 62px);
+    height: calc(100vh - var(--header-h, 62px));
     height: calc(100svh - var(--header-h, 62px));
     width: 100%;
-    overflow: clip;
+    overflow: hidden;
     display: flex;
     align-items: center;
     padding: 18px 0;
@@ -2020,17 +2024,22 @@
     }
   }
 
+  /* Мобильная панель листания вбок (скрыта на десктопе) */
+  .rail-mobile-nav {
+    display: none;
+  }
+
   /* Адаптация закреплённых сцен под мобилку 390x844 (над липкой нижней плашкой) */
   @media (max-width: 960px) {
     :root {
       --header-h: 54px;
     }
-    #hero.pin-track { height: 185vh; }
-    #cases.pin-track { height: 280vh; }
-    #pains.pin-track { height: 230vh; }
-    #prep.pin-track { height: 285vh; }
-    #videos.pin-track { height: 275vh; }
-    #formats.pin-track { height: 265vh; }
+    #hero.pin-track { height: 175vh; }
+    #cases.pin-track { height: 260vh; }
+    #pains.pin-track { height: 215vh; }
+    #prep.pin-track { height: 245vh; }
+    #videos.pin-track { height: 180vh; }
+    #formats.pin-track { height: 180vh; }
 
     .pin-stage {
       padding: 12px 0 64px;
@@ -2213,36 +2222,116 @@
       margin: 0 0 10px;
     }
 
-    /* Горизонтальные скролл-рельсы внутри закреплённых мобильных сцен (0 обрезки и 0 overflow) */
+    /* Нативный горизонтальный свайп пальцем + кнопки-стрелки внутри закреплённых мобильных сцен */
+    .rail-mobile-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 8px;
+    }
+
+    .rail-mobile-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .rail-mobile-hint strong {
+      color: var(--lime);
+    }
+
+    .rail-mobile-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rail-nav-btn {
+      width: 34px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .rail-nav-btn:active {
+      border-color: var(--lime);
+      background: var(--lime-dim);
+      color: var(--lime);
+    }
+
     .pin-rail-wrap {
-      width: 100%;
-      overflow: hidden;
+      width: calc(100% + 32px);
+      margin-left: -16px;
+      margin-right: -16px;
+      padding: 4px 16px 10px;
+      overflow-x: auto !important;
+      overflow-y: visible;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 16px;
+      scroll-padding-right: 16px;
+      touch-action: pan-x pan-y;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    .pin-rail-wrap::-webkit-scrollbar {
+      display: none;
     }
 
     .pin-rail {
       display: flex !important;
       flex-wrap: nowrap;
-      gap: 14px;
+      gap: 12px;
       width: max-content;
-      will-change: transform;
+      transform: none !important;
+    }
+
+    .pin-rail > * {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      touch-action: pan-x pan-y;
+    }
+
+    .doc-card img,
+    .video-card img {
+      pointer-events: none;
+      -webkit-user-drag: none;
+      user-select: none;
     }
 
     #prep .pin-rail .doc-card {
-      width: min(306px, 82vw);
+      width: min(292px, 78vw);
       flex-shrink: 0;
     }
 
+    #videos .pin-rail {
+      margin-bottom: 6px !important;
+    }
+
     #videos .pin-rail .video-card {
-      width: min(238px, 66vw);
+      width: min(226px, 63vw);
       max-width: none;
       margin: 0;
       aspect-ratio: 9 / 14;
-      max-height: 52svh;
+      max-height: 46svh;
       flex-shrink: 0;
     }
 
     #videos .pin-stage .btn-lime {
-      margin-top: 12px;
+      margin-top: 8px;
       width: 100%;
       padding: 11px 14px;
       font-size: 13px;
@@ -2250,37 +2339,45 @@
 
     #formats .pin-stage .muted {
       font-size: 12.5px;
-      margin: -4px 0 10px !important;
+      margin: -4px 0 8px !important;
     }
 
     #formats .pin-rail .card {
-      width: min(302px, 81vw);
+      width: min(294px, 79vw);
       flex-shrink: 0;
-      padding: 15px 16px;
-      gap: 9px;
+      padding: 14px 15px;
+      gap: 8px;
     }
 
     #formats .pin-rail .clean-list {
-      gap: 6px;
-      font-size: 13px;
+      gap: 5px;
+      font-size: 12.5px;
     }
 
     #formats .pin-stage .tags-bar {
-      margin-top: 10px;
-      gap: 6px;
-      font-size: 12px;
+      margin-top: 8px;
+      gap: 5px;
+      font-size: 11.5px;
     }
     #formats .pin-stage .tag-chip {
-      padding: 4px 9px;
-      font-size: 11.5px;
+      padding: 4px 8px;
+      font-size: 11px;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .pin-track { height: auto !important; padding: 54px 0 !important; }
-    .pin-stage { position: relative !important; top: 0 !important; height: auto !important; display: block !important; }
-    .pin-acts { display: flex; flex-direction: column; gap: 18px; }
-    .morph-beam, .stage-hud { display: none !important; }
+  /* Компактная подгонка под встроенный браузер Telegram / короткие экраны iOS */
+  @media (max-width: 960px) and (max-height: 750px) {
+    #hero .pin-stage h1 { font-size: 19px; margin-bottom: 6px; }
+    #hero .pin-stage .sub-line { font-size: 12.5px; margin-bottom: 8px; }
+    #hero .pin-stage .counter-row { margin-bottom: 8px; }
+    #hero .pin-stage .phone-frame { max-width: 146px; }
+    #hero .pin-stage .spin-seal { width: 50px; height: 50px; right: calc(50% - 98px); bottom: 64px; }
+    #cases .pin-stage .card { padding: 9px 12px; }
+    #cases .pin-stage .giant-num { font-size: 18px; }
+    #pains .pin-stage .pain-card { padding: 10px 12px; gap: 5px; }
+    #pains .pin-stage h3 { font-size: 14px; }
+    #formats .pin-rail .card { padding: 12px 13px; gap: 6px; }
+    #formats .pin-rail .clean-list { gap: 4px; font-size: 12px; }
   }
 
 </style>
@@ -2697,7 +2794,14 @@
 
         <div class="pin-act act-2">
           <div class="sub-section-head">Что вы получаете на руки до съёмок (нажмите, чтобы полистать):</div>
-          <div class="pin-rail-wrap">
+          <div class="rail-mobile-nav" data-rail-target="rail-prep">
+            <span class="rail-mobile-hint">Листайте вбок · <strong data-rail-idx>1 / 3</strong></span>
+            <div class="rail-mobile-btns">
+              <button type="button" class="rail-nav-btn" onclick="stepMobileRail('rail-prep', -1)" aria-label="Предыдущий пример">&lt;-</button>
+              <button type="button" class="rail-nav-btn" onclick="stepMobileRail('rail-prep', 1)" aria-label="Следующий пример">-&gt;</button>
+            </div>
+          </div>
+          <div class="pin-rail-wrap" id="rail-prep">
             <div class="grid-3 pin-rail">
       <button type="button" class="doc-card" onclick="openGalleryModal('research', 0)">
         <div class="doc-thumb">
@@ -2744,7 +2848,14 @@
       <div class="eyebrow">Реальные работы 9:16</div>
       <h2>Живые примеры роликов со звуком</h2>
 
-      <div class="pin-rail-wrap">
+      <div class="rail-mobile-nav" data-rail-target="rail-videos">
+        <span class="rail-mobile-hint">Листайте ролики вбок · <strong data-rail-idx>1 / 4</strong></span>
+        <div class="rail-mobile-btns">
+          <button type="button" class="rail-nav-btn" onclick="stepMobileRail('rail-videos', -1)" aria-label="Предыдущий ролик">&lt;-</button>
+          <button type="button" class="rail-nav-btn" onclick="stepMobileRail('rail-videos', 1)" aria-label="Следующий ролик">-&gt;</button>
+        </div>
+      </div>
+      <div class="pin-rail-wrap" id="rail-videos">
         <div class="grid-4 pin-rail" style="margin-bottom:24px;">
       <button type="button" class="video-card" onclick="openVideoModal('motion', 0)">
         <img src="media/posters/v_xt_choice.jpg" alt="Живая съёмка на объекте XT TUNING">
@@ -2848,7 +2959,14 @@
       <h2>3 формата работы на 30 дней</h2>
       <p class="muted" style="margin:-10px 0 18px;">Точную смету открываем на 10-15 мин онлайн Тест-драйве.</p>
 
-      <div class="pin-rail-wrap">
+      <div class="rail-mobile-nav" data-rail-target="rail-formats">
+        <span class="rail-mobile-hint">Листайте форматы вбок · <strong data-rail-idx>1 / 3</strong></span>
+        <div class="rail-mobile-btns">
+          <button type="button" class="rail-nav-btn" onclick="stepMobileRail('rail-formats', -1)" aria-label="Предыдущий формат">&lt;-</button>
+          <button type="button" class="rail-nav-btn" onclick="stepMobileRail('rail-formats', 1)" aria-label="Следующий формат">-&gt;</button>
+        </div>
+      </div>
+      <div class="pin-rail-wrap" id="rail-formats">
         <div class="grid-3 pin-rail">
       <div class="card">
         <div style="display:flex; flex-direction:column; gap:12px;">
@@ -3107,7 +3225,7 @@
   }
 
   function animateQuizStepEl(el) {
-    if (!el || !window.gsap || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !window.gsap) return;
     window.gsap.fromTo(el,
       { autoAlpha: 0, y: 14 },
       { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power2.out', clearProps: 'transform,opacity,visibility' }
@@ -3495,9 +3613,41 @@
     }
   }
 
+  /* ---------- Мобильные карусели свайпом и кнопками (PDF, Видео 9:16, 3 формата) ---------- */
+  function syncMobileRailCounter(wrap) {
+    if (!wrap || !wrap.id) return;
+    const nav = document.querySelector('.rail-mobile-nav[data-rail-target="' + wrap.id + '"]');
+    if (!nav) return;
+    const badge = nav.querySelector('[data-rail-idx]');
+    const rail = wrap.querySelector('.pin-rail');
+    if (!badge || !rail || !rail.children.length) return;
+    const count = rail.children.length;
+    const firstW = rail.children[0].getBoundingClientRect().width || 260;
+    const step = firstW + 12;
+    const idx = Math.max(0, Math.min(count - 1, Math.round(wrap.scrollLeft / step)));
+    badge.textContent = (idx + 1) + ' / ' + count;
+  }
+
+  window.stepMobileRail = function (railId, delta) {
+    const wrap = document.getElementById(railId);
+    if (!wrap) return;
+    const rail = wrap.querySelector('.pin-rail');
+    if (!rail || !rail.children.length) return;
+    const firstW = rail.children[0].getBoundingClientRect().width || 260;
+    const step = firstW + 12;
+    const count = rail.children.length;
+    const cur = Math.round(wrap.scrollLeft / step);
+    const next = Math.max(0, Math.min(count - 1, cur + delta));
+    wrap.scrollTo({ left: next * step, behavior: 'smooth' });
+  };
+
+  document.querySelectorAll('.pin-rail-wrap[id]').forEach(function (wrap) {
+    wrap.addEventListener('scroll', function () { syncMobileRailCounter(wrap); }, { passive: true });
+    syncMobileRailCounter(wrap);
+  });
+
   (function initBarkPinnedEngine() {
-    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') {
+    if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') {
       initFallbackObserver();
       return;
     }
@@ -3505,6 +3655,7 @@
     const gsap = window.gsap;
     const ScrollTrigger = window.ScrollTrigger;
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
 
     function syncHeaderHeight() {
       const h = document.querySelector('header');
@@ -3513,8 +3664,9 @@
     syncHeaderHeight();
     window.addEventListener('resize', syncHeaderHeight);
 
-    /* 1. Lenis инерционный скролл + ScrollTrigger */
-    if (typeof window.Lenis !== 'undefined') {
+    /* 1. Lenis инерционный скролл строго на десктопе (на iOS/мобилке нативный 120Hz скролл) */
+    const useLenis = window.matchMedia && window.matchMedia('(min-width: 961px) and (pointer: fine)').matches;
+    if (useLenis && typeof window.Lenis !== 'undefined') {
       const lenis = new window.Lenis({
         duration: 1.08,
         wheelMultiplier: 0.9,
@@ -3528,18 +3680,18 @@
         lenis.raf(time * 1000);
       });
       gsap.ticker.lagSmoothing(0);
-
-      document.querySelectorAll('a[href^="#"]').forEach(function (link) {
-        link.addEventListener('click', function (e) {
-          const href = link.getAttribute('href');
-          if (!href || href === '#' || href === '#articles') return;
-          const target = document.querySelector(href);
-          if (!target) return;
-          e.preventDefault();
-          smoothScrollToTarget(target);
-        });
-      });
     }
+
+    document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        const href = link.getAttribute('href');
+        if (!href || href === '#' || href === '#articles') return;
+        const target = document.querySelector(href);
+        if (!target) return;
+        e.preventDefault();
+        smoothScrollToTarget(target);
+      });
+    });
 
     /* 2. Лаймовый прогресс под шапкой + индикаторы сцен */
     const laser = document.getElementById('scroll-laser');
@@ -3701,6 +3853,8 @@
     const mm = gsap.matchMedia();
 
     function buildSharedStages(isDesktop) {
+      const scrubVal = isDesktop ? 0.6 : 0.22;
+
       /* СЦЕНА 1: HERO - прокрутка на месте (подсветка 3 счётчиков + укрупнение смартфона + плавный уход в глубину) */
       const heroCounters = Array.from(document.querySelectorAll('#hero .counter-box'));
       const heroContainer = document.querySelector('#hero .pin-stage > .container');
@@ -3709,7 +3863,7 @@
           trigger: '#hero',
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.6,
+          scrub: scrubVal,
           onUpdate: function (self) {
             const p = self.progress;
             heroCounters.forEach(function (box, idx) {
@@ -3735,9 +3889,9 @@
           );
       } else {
         heroScrollTl
-          .to('#hero .phone-wrap', { scale: 1.04, y: -6, duration: 0.56, ease: 'none' }, 0.04)
-          .to('#hero .spin-seal', { rotation: 140, duration: 0.56, ease: 'none' }, 0.04)
-          .to(heroContainer, { scale: 0.94, y: -22, autoAlpha: 0.22, duration: 0.36, ease: 'power2.inOut' }, 0.62);
+          .to('#hero .phone-wrap', { scale: 1.07, rotation: -3, y: -8, duration: 0.58, ease: 'none' }, 0.02)
+          .to('#hero .spin-seal', { rotation: 180, scale: 1.08, duration: 0.58, ease: 'none' }, 0.02)
+          .to(heroContainer, { scale: 0.94, y: -22, autoAlpha: 0.22, duration: 0.34, ease: 'power2.inOut' }, 0.64);
       }
 
       /* СЦЕНА 2: CASES - 2 акта на одном экране через пространственный фокус-переход и тонкий луч */
@@ -3749,14 +3903,19 @@
       const caseCards = document.querySelectorAll('#cases .act-2 .card');
       let casesAct2Counted = false;
 
-      gsap.set(casesAct2, { autoAlpha: 0 });
+      gsap.set(casesAct1, { pointerEvents: 'auto' });
+      gsap.set(casesAct2, { autoAlpha: 0, pointerEvents: 'none' });
       const casesTl = gsap.timeline({
         scrollTrigger: {
           trigger: '#cases',
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.6,
+          scrub: scrubVal,
           onUpdate: function (self) {
+            if (casesAct1 && casesAct2) {
+              casesAct1.style.pointerEvents = self.progress < 0.45 ? 'auto' : 'none';
+              casesAct2.style.pointerEvents = self.progress >= 0.45 ? 'auto' : 'none';
+            }
             if (self.progress >= 0.54 && !casesAct2Counted) {
               casesAct2Counted = true;
               document.querySelectorAll('#cases .anim-chart').forEach(function (c) {
@@ -3801,7 +3960,7 @@
             y: isDesktop ? 42 : 24,
             scale: 0.93,
             autoAlpha: 0,
-            rotation: isDesktop ? function (i) { return i % 2 === 0 ? -3 : 3; } : 0
+            rotation: function (i) { return i % 2 === 0 ? (isDesktop ? -3 : -1.8) : (isDesktop ? 3 : 1.8); }
           },
           {
             y: 0, scale: 1, autoAlpha: 1, rotation: 0,
@@ -3819,7 +3978,7 @@
           trigger: '#pains',
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.6
+          scrub: scrubVal
         }
       });
       painCards.forEach(function (card, idx) {
@@ -3827,10 +3986,10 @@
         const bars = card.querySelectorAll('.drop-bars span');
         painsTl.fromTo(card,
           {
-            y: isDesktop ? 62 : 30,
+            y: isDesktop ? 62 : 34,
             scale: 0.91,
             autoAlpha: 0,
-            rotation: isDesktop ? (idx % 2 === 0 ? -3.4 : 3.4) : 0
+            rotation: idx % 2 === 0 ? (isDesktop ? -3.4 : -2.2) : (isDesktop ? 3.4 : 2.2)
           },
           { y: 0, scale: 1, autoAlpha: 1, rotation: 0, duration: 0.22, ease: 'power2.out' },
           at
@@ -3843,22 +4002,27 @@
       });
       painsTl.to(painsContainer, { scale: 0.96, autoAlpha: 0.55, duration: 0.09, ease: 'power1.in' }, 0.91);
 
-      /* СЦЕНА 4: PREP - Акт 1 (4 шага) -> оптический переход -> Акт 2 (веер 3 документов / мобильный рельс) */
+      /* СЦЕНА 4: PREP - Акт 1 (4 шага) -> оптический переход -> Акт 2 (веер 3 документов + свободный свайп на мобилке) */
       const prepAct1 = document.querySelector('#prep .act-1');
       const prepAct2 = document.querySelector('#prep .act-2');
       const prepBeam = document.querySelector('#prep .morph-beam');
       const prepContainer = document.querySelector('#prep .pin-stage > .container');
       const prepSteps = document.querySelectorAll('#prep .act-1 .card');
       const docCards = document.querySelectorAll('#prep .doc-card');
-      gsap.set(prepAct2, { autoAlpha: 0 });
+      gsap.set(prepAct1, { pointerEvents: 'auto' });
+      gsap.set(prepAct2, { autoAlpha: 0, pointerEvents: 'none' });
 
       const prepTl = gsap.timeline({
         scrollTrigger: {
           trigger: '#prep',
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.65,
+          scrub: scrubVal,
           onUpdate: function (self) {
+            if (prepAct1 && prepAct2) {
+              prepAct1.style.pointerEvents = self.progress < 0.45 ? 'auto' : 'none';
+              prepAct2.style.pointerEvents = self.progress >= 0.45 ? 'auto' : 'none';
+            }
             if (isDesktop && prepAct2 && self.progress >= 0.72 && self.progress <= 0.91) {
               prepAct2.style.filter = 'none';
             }
@@ -3906,23 +4070,23 @@
           0.48
         );
       } else {
-        const prepWrap = document.querySelector('#prep .pin-rail-wrap');
-        const prepRail = document.querySelector('#prep .pin-rail');
-        if (prepWrap && prepRail) {
-          prepTl.fromTo(prepRail,
-            { x: 0 },
-            {
-              x: function () { return -Math.max(0, prepRail.scrollWidth - prepWrap.clientWidth); },
-              duration: 0.40,
-              ease: 'none'
-            },
-            0.50
-          );
-        }
+        prepTl.fromTo(docCards,
+          {
+            y: 44,
+            scale: 0.92,
+            autoAlpha: 0,
+            rotation: function (i) { return i % 2 === 0 ? -2.4 : 2.4; }
+          },
+          {
+            y: 0, scale: 1, autoAlpha: 1, rotation: 0,
+            stagger: 0.08, duration: 0.24, ease: 'power2.out'
+          },
+          0.48
+        );
       }
       prepTl.to(prepContainer, { scale: 0.96, autoAlpha: 0.55, duration: 0.09, ease: 'power1.in' }, 0.91);
 
-      /* СЦЕНА 5: VIDEOS - чистый выход 4 видео 9:16 из глубины без столбиков (или мобильный рельс) */
+      /* СЦЕНА 5: VIDEOS - чистый выход 4 видео 9:16 из глубины + свободный свайп на мобилке */
       const videoCards = document.querySelectorAll('#videos .video-card');
       const videosContainer = document.querySelector('#videos .pin-stage > .container');
       const videosTl = gsap.timeline({
@@ -3930,7 +4094,7 @@
           trigger: '#videos',
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.65,
+          scrub: scrubVal,
           onUpdate: function (self) {
             if (isDesktop && self.progress >= 0.74 && self.progress <= 0.91) {
               videoCards.forEach(function (vc) { vc.style.filter = 'none'; });
@@ -3964,30 +4128,36 @@
           )
           .to(videosContainer, { scale: 0.96, autoAlpha: 0.55, duration: 0.09, ease: 'power1.in' }, 0.91);
       } else {
-        const vidWrap = document.querySelector('#videos .pin-rail-wrap');
-        const vidRail = document.querySelector('#videos .pin-rail');
-        if (vidWrap && vidRail) {
-          videosTl.fromTo(vidRail,
-            { x: 0 },
+        videosTl
+          .fromTo(videoCards,
             {
-              x: function () { return -Math.max(0, vidRail.scrollWidth - vidWrap.clientWidth); },
-              duration: 0.82,
-              ease: 'none'
+              y: 48,
+              scale: 0.9,
+              autoAlpha: 0,
+              rotation: function (i) { return i % 2 === 0 ? -2.4 : 2.4; }
             },
-            0.06
-          );
-        }
-        videosTl.to(videosContainer, { scale: 0.96, autoAlpha: 0.55, duration: 0.09, ease: 'power1.in' }, 0.91);
+            {
+              y: 0, scale: 1, autoAlpha: 1, rotation: 0,
+              stagger: 0.09, duration: 0.32, ease: 'power2.out'
+            },
+            0.04
+          )
+          .fromTo('#videos .videos-cta',
+            { y: 20, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.18, ease: 'power2.out' },
+            0.20
+          )
+          .to(videosContainer, { scale: 0.96, autoAlpha: 0.55, duration: 0.09, ease: 'power1.in' }, 0.91);
       }
 
-      /* СЦЕНА 6: FORMATS - веер 3 форматов на десктопе или горизонтальный рельс на мобилке */
+      /* СЦЕНА 6: FORMATS - веер 3 форматов на экране + свободный свайп на мобилке */
       const formatCards = document.querySelectorAll('#formats .pin-rail > .card');
       const formatsTl = gsap.timeline({
         scrollTrigger: {
           trigger: '#formats',
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.65
+          scrub: scrubVal
         }
       });
 
@@ -3998,19 +4168,21 @@
           .fromTo(formatCards[2], { y: 110, x: -36, rotation: 5, autoAlpha: 0 }, { y: 0, x: 0, rotation: 0, autoAlpha: 1, duration: 0.3, ease: 'power2.out' }, 0.40)
           .fromTo('#formats .tags-bar .tag-chip', { scale: 0.82, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, stagger: 0.04, duration: 0.18, ease: 'back.out(1.6)' }, 0.70);
       } else {
-        const fmtWrap = document.querySelector('#formats .pin-rail-wrap');
-        const fmtRail = document.querySelector('#formats .pin-rail');
-        if (fmtWrap && fmtRail) {
-          formatsTl.fromTo(fmtRail,
-            { x: 0 },
+        formatsTl
+          .fromTo(formatCards,
             {
-              x: function () { return -Math.max(0, fmtRail.scrollWidth - fmtWrap.clientWidth); },
-              duration: 0.84,
-              ease: 'none'
+              y: 48,
+              scale: 0.91,
+              autoAlpha: 0,
+              rotation: function (i) { return i === 0 ? -2.5 : (i === 2 ? 2.5 : 0); }
             },
-            0.06
-          );
-        }
+            {
+              y: 0, scale: 1, autoAlpha: 1, rotation: 0,
+              stagger: 0.1, duration: 0.32, ease: 'power2.out'
+            },
+            0.04
+          )
+          .fromTo('#formats .tags-bar .tag-chip', { scale: 0.85, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, stagger: 0.025, duration: 0.16, ease: 'back.out(1.6)' }, 0.18);
       }
     }
 
